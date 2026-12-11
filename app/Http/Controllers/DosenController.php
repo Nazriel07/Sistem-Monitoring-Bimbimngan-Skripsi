@@ -1,0 +1,278 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\BookingBimbingan;
+use App\Models\CatatanBimbinganRevisi;
+use App\Models\Dosen;
+use App\Models\JadwalKetersediaanDosen;
+use App\Models\Mahasiswa;
+use App\Models\NotifikasiPengingat;
+use App\Models\ProgresSkripsi;
+use App\Models\SkripsiBimbingan;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+
+class DosenController extends Controller
+{
+    private function currentDosen(): Dosen
+    {
+        $user = Auth::user();
+        if ($user && $user->dosen) {
+            return $user->dosen->load(['user', 'keahlian', 'jadwalKetersediaan']);
+        }
+        return Dosen::with(['user', 'keahlian', 'jadwalKetersediaan'])->orderBy('id')->firstOrFail();
+    }
+
+    public function dashboard()
+    {
+        $dosen = $this->currentDosen();
+
+        $skripsiList = SkripsiBimbingan::with([
+            'mahasiswa.user',
+            'pembimbing1.user',
+            'pembimbing2.user',
+            'progres' => fn ($q) => $q->latest('tanggal_lapor'),
+            'catatanRevisi' => fn ($q) => $q->latest('tenggat_revisi'),
+        ])
+            ->where('status_skripsi', 'aktif')
+            ->where(function ($q) use ($dosen) {
+                $q->where('pembimbing_1_id', $dosen->id)
+                    ->orWhere('pembimbing_2_id', $dosen->id);
+            })
+            ->orderByDesc('updated_at')
+            ->get();
+
+        $deadlineAlerts = DB::table('v_pengingat_tenggat_revisi')
+            ->where('dosen_id', $dosen->id)
+            ->whereIn('kategori_pengingat', ['h_min_1_revisi', 'hari_h_revisi', 'terlambat'])
+            ->get();
+
+        $inactiveAlerts = DB::table('v_monitoring_ketidakaktifan')
+            ->where('is_pasif_lebih_sebulan', 1)
+            ->where(function ($q) use ($dosen) {
+                $q->where('pembimbing_1_id', $dosen->id)
+                    ->orWhere('pembimbing_2_id', $dosen->id);
+            })
+            ->get();
+
+        $inactiveIds = $inactiveAlerts->pluck('mahasiswa_id')->flip();
+        $deadlineMap = $deadlineAlerts->keyBy('skripsi_id');
+
+        $rows = $skripsiList->map(function (SkripsiBimbingan $s) use ($dosen, $inactiveIds, $deadlineMap) {
+            $mhs = $s->mahasiswa;
+            $latestProg = $s->progres->first();
+            $pendamping = ($s->pembimbing_1_id === $dosen->id)
+                ? ($s->pembimbing2?->fullName() ?? '—')
+                : ($s->pembimbing1?->fullName() ?? '—');
+
+            $isPasif = $inactiveIds->has($mhs->id)
+                || ($mhs->last_activity_at && $mhs->last_activity_at->diffInDays(now()) > 30);
+
+            $revAlert = $deadlineMap->get($s->id);
+
+            if ($isPasif) {
+                $statusKey = 'pasif';
+                $statusLabel = 'PASIF >1 BULAN';
+                $statusClass = 'v-chip-err';
+            } elseif ($revAlert) {
+                $statusKey = 'revisi';
+                $statusLabel = $revAlert->kategori_pengingat === 'hari_h_revisi' ? 'REVISI HARI H' : 'REVISI H-1';
+                $statusClass = 'v-chip-warn';
+            } elseif ($s->tahap_saat_ini === 'Pra-Sidang' || $mhs->status_aktif_skripsi === 'pra_sidang') {
+                $statusKey = 'aktif';
+                $statusLabel = 'SIAP PRA-SIDANG';
+                $statusClass = 'v-chip-acc';
+            } else {
+                $statusKey = 'aktif';
+                $statusLabel = 'AKTIF';
+                $statusClass = 'v-chip-info';
+            }
+
+            return (object) [
+                'nim' => $mhs->nim,
+                'nama' => $mhs->nama_mahasiswa,
+                'angkatan' => $mhs->angkatan,
+                'whatsapp' => $mhs->user?->no_whatsapp,
+                'pendamping' => $pendamping,
+                'tahap' => $s->tahap_saat_ini,
+                'aktivitas' => $latestProg?->aktivitas_terkini ?? ($isPasif ? 'Tidak ada unggahan bimbingan > 30 hari' : 'Belum ada log terbaru'),
+                'statusKey' => $statusKey,
+                'statusLabel' => $statusLabel,
+                'statusClass' => $statusClass,
+                'isPasif' => $isPasif,
+            ];
+        });
+
+        $counts = [
+            'all' => $rows->count(),
+            'aktif' => $rows->where('statusKey', 'aktif')->count(),
+            'revisi' => $rows->where('statusKey', 'revisi')->count(),
+            'pasif' => $rows->where('statusKey', 'pasif')->count(),
+        ];
+
+        return view('dosen.dashboard', compact('dosen', 'rows', 'counts', 'deadlineAlerts', 'inactiveAlerts'));
+    }
+
+    public function detail(?string $nim = null)
+    {
+        $dosen = $this->currentDosen();
+
+        $skripsi = SkripsiBimbingan::with([
+            'mahasiswa.user',
+            'pembimbing1.user',
+            'pembimbing2.user',
+        ])
+            ->where('status_skripsi', 'aktif')
+            ->when($nim, fn ($q) => $q->whereHas('mahasiswa', fn ($mq) => $mq->where('nim', $nim)))
+            ->when(!$nim, fn ($q) => $q->where(function ($sub) use ($dosen) {
+                $sub->where('pembimbing_1_id', $dosen->id)->orWhere('pembimbing_2_id', $dosen->id);
+            }))
+            ->latest('id')
+            ->firstOrFail();
+
+        $latestProgres = ProgresSkripsi::where('skripsi_id', $skripsi->id)
+            ->latest('tanggal_lapor')
+            ->first();
+
+        $riwayatRevisi = CatatanBimbinganRevisi::with('dosen.user')
+            ->where('skripsi_id', $skripsi->id)
+            ->orderByDesc('tanggal_bimbingan')
+            ->orderByDesc('id')
+            ->get();
+
+        $jadwalRutin = JadwalKetersediaanDosen::where('dosen_id', $dosen->id)
+            ->get()
+            ->keyBy('hari');
+
+        $pendingBookings = BookingBimbingan::with('mahasiswa')
+            ->where('dosen_id', $dosen->id)
+            ->where('skripsi_id', $skripsi->id)
+            ->orderByDesc('tanggal_bimbingan')
+            ->limit(4)
+            ->get();
+
+        return view('dosen.detail', compact('dosen', 'skripsi', 'latestProgres', 'riwayatRevisi', 'jadwalRutin', 'pendingBookings'));
+    }
+
+    public function storeRevisi(Request $request, string $nim): RedirectResponse
+    {
+        $dosen = $this->currentDosen();
+        $mahasiswa = Mahasiswa::where('nim', $nim)->firstOrFail();
+        $skripsi = $mahasiswa->skripsiAktif()->firstOrFail();
+
+        $data = $request->validate([
+            'tahap_terkait' => ['required', 'in:Bab 1,Bab 2,Bab 3,Bab 4,Bab 5,Pra-Sidang,Umum'],
+            'ringkasan_catatan' => ['required', 'string', 'max:2000'],
+            'tenggat_revisi' => ['nullable', 'date'],
+            'status_revisi' => ['required', 'in:belum_selesai,disetujui'],
+            'file_koreksi' => ['nullable', 'file', 'mimes:pdf,doc,docx', 'max:5120'],
+        ]);
+
+        $fileKoreksi = null;
+        if ($request->hasFile('file_koreksi')) {
+            $fileKoreksi = $request->file('file_koreksi')->store('koreksi', 'public');
+        }
+
+        DB::transaction(function () use ($dosen, $mahasiswa, $skripsi, $data, $fileKoreksi) {
+            $revisi = CatatanBimbinganRevisi::create([
+                'skripsi_id' => $skripsi->id,
+                'dosen_id' => $dosen->id,
+                'tanggal_bimbingan' => now()->toDateString(),
+                'tahap_terkait' => $data['tahap_terkait'],
+                'ringkasan_catatan' => trim($data['ringkasan_catatan']),
+                'file_koreksi' => $fileKoreksi,
+                'tenggat_revisi' => $data['tenggat_revisi'] ?? null,
+                'status_revisi' => $data['status_revisi'],
+                'tanggal_selesai' => $data['status_revisi'] === 'disetujui' ? now() : null,
+            ]);
+
+            if ($data['status_revisi'] === 'disetujui' && $data['tahap_terkait'] === 'Pra-Sidang') {
+                $skripsi->update(['tahap_saat_ini' => 'Pra-Sidang']);
+                $mahasiswa->update(['status_aktif_skripsi' => 'pra_sidang']);
+            }
+
+            if ($mahasiswa->user_id && $data['tenggat_revisi']) {
+                NotifikasiPengingat::create([
+                    'user_id' => $mahasiswa->user_id,
+                    'skripsi_id' => $skripsi->id,
+                    'revisi_id' => $revisi->id,
+                    'jenis_pengingat' => 'h_min_1_revisi',
+                    'judul' => "Catatan Revisi {$data['tahap_terkait']}",
+                    'pesan' => trim($data['ringkasan_catatan']),
+                    'channel' => 'sistem',
+                    'status_terkirim' => 'terkirim',
+                    'scheduled_at' => $data['tenggat_revisi'] . ' 08:00:00',
+                    'sent_at' => now(),
+                ]);
+            }
+        });
+
+        $msg = $data['status_revisi'] === 'disetujui'
+            ? "Tahap {$data['tahap_terkait']} dinyatakan ACC dan tersimpan."
+            : 'Catatan revisi & target deadline berhasil disimpan ke database.';
+
+        return redirect()->route('dosen.detail', ['nim' => $nim])->with('success', $msg);
+    }
+
+    public function storeJadwal(Request $request): RedirectResponse
+    {
+        $dosen = $this->currentDosen();
+
+        $days = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+        $data = $request->validate([
+            'jadwal' => ['required', 'array'],
+            'lokasi_atau_tautan' => ['required', 'string', 'max:255'],
+        ]);
+
+        $activeRows = [];
+        foreach ($days as $hari) {
+            $row = $data['jadwal'][$hari] ?? [];
+            if (!empty($row['aktif'])) {
+                $mulai = trim((string) ($row['jam_mulai'] ?? '09:00'));
+                $selesai = trim((string) ($row['jam_selesai'] ?? '12:00'));
+                $kuota = max(1, min(20, (int) ($row['kuota'] ?? 5)));
+
+                if ($selesai <= $mulai) {
+                    return back()->withInput()->with('error', "Jam selesai hari {$hari} harus lebih besar dari jam mulai.");
+                }
+
+                $activeRows[$hari] = [
+                    'jam_mulai' => strlen($mulai) === 5 ? $mulai . ':00' : $mulai,
+                    'jam_selesai' => strlen($selesai) === 5 ? $selesai . ':00' : $selesai,
+                    'kuota_pertemuan' => $kuota,
+                ];
+            }
+        }
+
+        if (empty($activeRows)) {
+            return back()->withInput()->with('error', 'Pilih minimal satu hari ketersediaan bimbingan.');
+        }
+
+        DB::transaction(function () use ($dosen, $days, $activeRows, $data) {
+            foreach ($days as $hari) {
+                if (isset($activeRows[$hari])) {
+                    JadwalKetersediaanDosen::updateOrCreate(
+                        ['dosen_id' => $dosen->id, 'hari' => $hari],
+                        [
+                            'jam_mulai' => $activeRows[$hari]['jam_mulai'],
+                            'jam_selesai' => $activeRows[$hari]['jam_selesai'],
+                            'kuota_pertemuan' => $activeRows[$hari]['kuota_pertemuan'],
+                            'metode' => 'hybrid',
+                            'lokasi_atau_tautan' => trim($data['lokasi_atau_tautan']),
+                            'is_active' => true,
+                        ]
+                    );
+                } else {
+                    JadwalKetersediaanDosen::where('dosen_id', $dosen->id)
+                        ->where('hari', $hari)
+                        ->update(['is_active' => false]);
+                }
+            }
+        });
+
+        return back()->with('success', 'Jadwal ketersediaan per hari berhasil disimpan ke database.');
+    }
+}

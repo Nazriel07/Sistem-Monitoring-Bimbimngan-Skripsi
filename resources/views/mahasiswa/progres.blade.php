@@ -1,103 +1,160 @@
 @extends('layouts.app', ['role' => 'mahasiswa'])
 
-@section('title', '05 - Mahasiswa: Progres Bimbingan & Riwayat — SIMBIRA UPI')
-@section('header_title', 'Progres Bimbingan & Riwayat Revisi')
+@section('title', '05 - Mahasiswa: Progres Bimbingan & Riwayat — MOBKRIP')
+@section('breadcrumb', 'Mahasiswa  /  Progres Bimbingan & Riwayat')
 
 @section('content')
-<div class="split-eduway">
-    {{-- Kolom Tengah (Referensi EduWay): Progres Bimbingan --}}
-    <form class="bento-card" style="display:flex;flex-direction:column;gap:18px;" onsubmit="return false;">
-        <div style="display:flex;align-items:center;justify-content:space-between;">
-            <h2 class="h-section">Progres Bimbingan Skripsi</h2>
-            <span style="font-size:18px;font-weight:700;color:var(--accent);">72% Selesai</span>
-        </div>
+<div class="v-page-header">
+    <div>
+        <h1 class="v-h2">Progres Bimbingan &amp; Riwayat</h1>
+        <p class="v-sub" style="margin-top:4px;">Laporkan aktivitas terkini, tautkan draf Google Docs, dan balas komentar revisi dosen.</p>
+    </div>
+    <a href="{{ route('mahasiswa.jadwal') }}" class="v-btn v-btn-primary">+ Ajukan Booking Bimbingan</a>
+</div>
 
-        <div class="filter-pills">
-            <span class="status-pill pill-acc">✓ Bab 1–2</span>
-            <button type="button" class="filter-pill active">Bab 3 • Penelitian</button>
-            <button type="button" class="filter-pill">Bab 4–5</button>
-            <button type="button" class="filter-pill">Pra-Sidang</button>
-        </div>
+<div class="v-filter-row">
+    <button type="button" class="v-filter-chip active" data-stage-filter="all">SEMUA</button>
+    <button type="button" class="v-filter-chip" data-stage-filter="Bab 1">BAB 1</button>
+    <button type="button" class="v-filter-chip" data-stage-filter="Bab 2">BAB 2</button>
+    <button type="button" class="v-filter-chip" data-stage-filter="Bab 3">BAB 3</button>
+    <button type="button" class="v-filter-chip" data-stage-filter="Bab 4">BAB 4</button>
+    <button type="button" class="v-filter-chip" data-stage-filter="Pra-Sidang">PRA-SIDANG</button>
+</div>
 
-        {{-- Diagonal Striped Progress Bar --}}
-        <div class="striped-track">
-            <div class="striped-fill" style="width:72%;"></div>
-        </div>
+@if (!$skripsiAktif)
+    <div class="v-card">
+        <div class="v-h4">Belum Ada Skripsi Aktif</div>
+        <p class="v-sub" style="margin-top:6px;">Progres dapat dilaporkan setelah pengajuan judul disetujui Koordinator Skripsi.</p>
+    </div>
+@else
+    <form action="{{ route('mahasiswa.progres.store') }}" method="POST" class="v-card" style="display:flex;flex-direction:column;gap:14px;">
+        @csrf
+        <div class="v-grid-2" style="gap:16px;">
+            <div class="v-field">
+                <label class="v-label" for="tahapSelect">Tahap Skripsi Saat Ini</label>
+                <select id="tahapSelect" name="tahapan_bab" class="v-select">
+                    @foreach (['Bab 1', 'Bab 2', 'Bab 3', 'Bab 4', 'Bab 5', 'Pra-Sidang'] as $thp)
+                        <option value="{{ $thp }}" {{ ($skripsiAktif->tahap_saat_ini === $thp) ? 'selected' : '' }}>{{ $thp }}</option>
+                    @endforeach
+                </select>
+            </div>
 
-        <div class="form-group">
-            <label class="form-label" for="gdocsLink">Tautan Google Docs Draf Skripsi</label>
-            <div class="bento-subcard" style="height:48px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;">
-                <input id="gdocsLink" type="url" value="https://docs.google.com/document/d/1xK9m-skripsi-raka/edit" style="flex:1;background:transparent;border:none;outline:none;font-size:13px;">
-                <span style="font-size:12px;font-weight:600;color:var(--status-acc-text);white-space:nowrap;">Terhubung ✓</span>
+            <div class="v-field">
+                <label class="v-label" for="gdocsInput">Tautan Draf Google Docs</label>
+                <div style="position:relative;display:flex;align-items:center;">
+                    <input id="gdocsInput" name="tautan_google_docs" type="url" class="v-input" value="{{ old('tautan_google_docs', $latestProgres?->tautan_google_docs ?? 'https://docs.google.com/document/d/contoh-draf-skripsi') }}" style="color:var(--v-sage);font-weight:500;padding-right:126px;">
+                    @if ($latestProgres?->tautan_google_docs)
+                        <a href="{{ $latestProgres->tautan_google_docs }}" target="_blank" class="v-chip v-chip-acc" style="position:absolute;right:8px;">BUKA DRAF ↗</a>
+                    @endif
+                </div>
             </div>
         </div>
 
-        <div class="form-group">
-            <label class="form-label" for="aktTerkini">Catatan Aktivitas Terkini</label>
-            <textarea id="aktTerkini" class="bento-input" style="min-height:190px;">Sedang pengambilan data penelitian di sekolah (SMAN 5 Bandung) &amp; rekap hasil uji validitas instrumen siswa kelas VIII.</textarea>
+        <div style="display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;">
+            <div class="v-field" style="flex:1;min-width:260px;">
+                <label class="v-label" for="aktTextarea">Catatan Aktivitas Terkini</label>
+                <textarea id="aktTextarea" name="aktivitas_terkini" class="v-textarea" style="min-height:76px;" required>{{ old('aktivitas_terkini', $latestProgres?->aktivitas_terkini ?? '') }}</textarea>
+            </div>
+            <button type="submit" class="v-btn v-btn-primary">
+                Perbarui Laporan Progres
+            </button>
         </div>
-
-        <button type="submit" class="btn-pill btn-dark btn-pill-lg" style="width:100%;" data-demo-toast="Progres bimbingan & pengajuan pertemuan tersimpan.">
-            Simpan Progres &amp; Ajukan Pertemuan
-        </button>
     </form>
 
-    {{-- Kolom Kanan: Pastel Catatan Revisi + Riwayat Pertemuan --}}
-    <div style="display:flex;flex-direction:column;gap:18px;">
-        <div class="bento-card" style="display:flex;flex-direction:column;gap:14px;">
-            <h2 class="h-section">Catatan Revisi Dosen Terbaru</h2>
-
-            <div class="grid-2" style="gap:12px;">
-                <div class="pastel-lime" style="display:flex;flex-direction:column;gap:8px;">
-                    <div style="font-size:11px;font-weight:700;">PEMBIMBING 1 • DR. HENDRA</div>
-                    <div style="font-size:13px;font-weight:600;line-height:18px;">Perbaiki uji validitas angket &amp; alur Bab 3.4.</div>
-                    <div style="font-size:11px;font-weight:700;">Deadline: 12 Des (H-1)</div>
-                </div>
-
-                <div class="pastel-lavender" style="display:flex;flex-direction:column;gap:8px;">
-                    <div style="font-size:11px;font-weight:700;">PEMBIMBING 2 • RINA NOVITA</div>
-                    <div style="font-size:13px;font-weight:600;line-height:18px;">Lengkapi lampiran izin observasi sekolah.</div>
-                    <div style="font-size:11px;font-weight:700;">Status: ACC Selesai ✓</div>
-                </div>
-            </div>
+    <div class="v-table-card">
+        <div style="background:var(--v-subtle);border-bottom:1px solid var(--v-border);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+            <h2 class="v-h4">Riwayat Bimbingan, File Koreksi &amp; Catatan Revisi</h2>
+            <span class="font-mono" style="font-size:12px;color:var(--v-text-sec);">{{ $riwayatRevisi->count() }} CATATAN</span>
         </div>
-
-        <div class="bento-card" style="display:flex;flex-direction:column;gap:12px;">
-            <h2 class="h-section">Riwayat &amp; Jadwal Pertemuan</h2>
-
-            <div class="bento-row" style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
-                <div style="display:flex;align-items:center;gap:10px;">
-                    <div class="avatar-circle" style="width:36px;height:36px;background:var(--pastel-lime-bg);color:var(--pastel-lime-text);">HW</div>
-                    <div>
-                        <div style="font-size:13px;font-weight:600;">Bab 3 • Uji Validitas Angket</div>
-                        <div class="text-sec" style="font-size:12px;">10 Des 2026 • Dr. Hendra Wijaya</div>
-                    </div>
-                </div>
-                <span class="status-pill pill-warn">Revisi H-1</span>
-            </div>
-
-            <div class="bento-row" style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
-                <div style="display:flex;align-items:center;gap:10px;">
-                    <div class="avatar-circle" style="width:36px;height:36px;background:var(--pastel-lavender-bg);color:var(--pastel-lavender-text);">RN</div>
-                    <div>
-                        <div style="font-size:13px;font-weight:600;">Penelitian Lapangan SMAN 5</div>
-                        <div class="text-sec" style="font-size:12px;">25 Nov 2026 • Rina Novita, M.T.</div>
-                    </div>
-                </div>
-                <span class="status-pill pill-acc">ACC Selesai</span>
-            </div>
-
-            <div class="bento-row" style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
-                <div style="display:flex;align-items:center;gap:10px;">
-                    <div class="avatar-circle" style="width:36px;height:36px;background:var(--pastel-lime-bg);color:var(--pastel-lime-text);">HW</div>
-                    <div>
-                        <div style="font-size:13px;font-weight:600;">Bab 2 • Kajian Pustaka SINTA 2</div>
-                        <div class="text-sec" style="font-size:12px;">10 Nov 2026 • Dr. Hendra Wijaya</div>
-                    </div>
-                </div>
-                <span class="status-pill pill-acc">ACC Selesai</span>
-            </div>
+        <div class="v-table-wrap">
+            <table class="v-table">
+                <thead>
+                    <tr>
+                        <th style="width:120px;">Tanggal</th>
+                        <th style="width:120px;">Tahap</th>
+                        <th style="width:185px;">Pembimbing</th>
+                        <th>Catatan Revisi Dosen &amp; File Koreksi</th>
+                        <th style="width:120px;">Deadline</th>
+                        <th style="width:140px;">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($riwayatRevisi as $rev)
+                        @php
+                            $stBadge = match ($rev->status_revisi) {
+                                'disetujui' => ['v-chip-acc', 'ACC'],
+                                'sudah_diperbaiki' => ['v-chip-info', 'SUDAH DIBALAS'],
+                                default => ['v-chip-warn', 'REVISI AKTIF'],
+                            };
+                        @endphp
+                        <tr data-stage-row="{{ $rev->tahap_terkait }}">
+                            <td class="font-mono" style="font-size:13px;">{{ $rev->tanggal_bimbingan->format('d/m/Y') }}</td>
+                            <td style="font-weight:500;">{{ $rev->tahap_terkait }}</td>
+                            <td style="color:var(--v-text-sec);">{{ $rev->dosen?->fullName() }}</td>
+                            <td>
+                                <div>{{ $rev->ringkasan_catatan }}</div>
+                                @if ($rev->file_koreksi)
+                                    <div style="margin-top:6px;">
+                                        <a href="{{ asset('storage/' . $rev->file_koreksi) }}" target="_blank" class="v-chip v-chip-info font-mono">↓ File Koreksi ↗</a>
+                                    </div>
+                                @endif
+                                @if ($rev->balasan_mahasiswa)
+                                    <div style="margin-top:6px;font-size:12px;color:var(--v-sage);font-weight:500;">
+                                        Balasan Anda: "{{ $rev->balasan_mahasiswa }}"
+                                    </div>
+                                @endif
+                            </td>
+                            <td class="font-mono" style="font-size:13px;">
+                                {{ $rev->tenggat_revisi ? $rev->tenggat_revisi->format('d/m/Y') : '—' }}
+                            </td>
+                            <td><span class="v-chip {{ $stBadge[0] }}">{{ $stBadge[1] }}</span></td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" style="text-align:center;color:var(--v-text-sec);padding:24px;">Belum ada catatan revisi dari dosen pembimbing.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
         </div>
     </div>
-</div>
+
+    {{-- Baca Catatan & Balas Komentar Dosen (Flowchart g10b) --}}
+    @if ($latestRevisi)
+        <form action="{{ route('mahasiswa.revisi.reply', $latestRevisi->id) }}" method="POST" class="v-card" style="display:flex;flex-direction:column;gap:14px;">
+            @csrf
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+                <h2 class="v-h4">Diskusi &amp; Balas Komentar Dosen ({{ $latestRevisi->tahap_terkait }})</h2>
+                <span class="v-chip {{ $latestRevisi->status_revisi === 'disetujui' ? 'v-chip-acc' : 'v-chip-warn' }}">
+                    {{ strtoupper(str_replace('_', ' ', $latestRevisi->status_revisi)) }}
+                </span>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:10px;">
+                <div class="v-subbox" style="display:flex;flex-direction:column;gap:4px;">
+                    <div style="display:flex;justify-content:space-between;font-size:12px;">
+                        <span style="font-weight:600;">{{ $latestRevisi->dosen?->fullName() }}</span>
+                        <span class="font-mono" style="color:var(--v-text-sec);">{{ $latestRevisi->tanggal_bimbingan->format('d/m/Y') }}</span>
+                    </div>
+                    <div style="font-size:13px;color:var(--v-text-sec);">{{ $latestRevisi->ringkasan_catatan }}</div>
+                </div>
+
+                @if ($latestRevisi->balasan_mahasiswa)
+                    <div class="v-subbox" style="display:flex;flex-direction:column;gap:4px;border-color:var(--v-sage);">
+                        <div style="display:flex;justify-content:space-between;font-size:12px;">
+                            <span style="font-weight:600;color:var(--v-sage);">{{ $mahasiswa->nama_mahasiswa }} (Balasan Anda)</span>
+                            <span class="font-mono" style="color:var(--v-text-sec);">{{ $latestRevisi->balasan_at?->format('d/m/Y H:i') }}</span>
+                        </div>
+                        <div style="font-size:13px;color:var(--v-text);">{{ $latestRevisi->balasan_mahasiswa }}</div>
+                    </div>
+                @endif
+            </div>
+
+            <div class="v-tag-input-row">
+                <input name="balasan_mahasiswa" type="text" class="v-input" placeholder="Tulis balasan komentar atau konfirmasi revisi ke dosen..." required>
+                <button type="submit" class="v-btn v-btn-primary">Kirim Balasan</button>
+            </div>
+        </form>
+    @endif
+@endif
 @endsection

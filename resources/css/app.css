@@ -1,0 +1,799 @@
+/* ==========================================================================
+   SIMBIRA UPI — Soft Bento Grid (Referensi EduWay)
+   Light Mode (Default) + Dark Charcoal Bento Mode + Full Responsive
+   ========================================================================== */
+
+:root,
+[data-theme="light"] {
+    --bg-canvas: #F3F4F6;
+    --bg-surface: #FFFFFF;
+    --bg-row: #F8FAFC;
+    --bg-hover: #F1F5F9;
+    --border-color: #E5E7EB;
+    --cta-primary: #141518;
+    --cta-primary-hover: #27272A;
+    --accent: #EA580C;
+    --accent-hover: #C2410C;
+    --text-primary: #111827;
+    --text-secondary: #6B7280;
+    --text-muted: #9CA3AF;
+
+    --pastel-lime-bg: #86EFAC;
+    --pastel-lime-text: #064E3B;
+    --pastel-lavender-bg: #C4B5FD;
+    --pastel-lavender-text: #2E1065;
+
+    --status-acc-bg: #DCFCE7;
+    --status-acc-text: #15803D;
+    --status-warn-bg: #FEF3C7;
+    --status-warn-text: #B45309;
+    --status-crit-bg: #FEE2E2;
+    --status-crit-text: #B91C1C;
+    --status-info-bg: #E0E7FF;
+    --status-info-text: #4338CA;
+
+    --shadow-bento: 0 12px 28px rgba(17, 24, 39, 0.06);
+}
+
+[data-theme="dark"] {
+    --bg-canvas: #121316;
+    --bg-surface: #1B1D23;
+    --bg-row: #242730;
+    --bg-hover: #2C303B;
+    --border-color: #2E323D;
+    --cta-primary: #EA580C;
+    --cta-primary-hover: #C2410C;
+    --accent: #EA580C;
+    --accent-hover: #C2410C;
+    --text-primary: #F4F4F6;
+    --text-secondary: #9CA3AF;
+    --text-muted: #6E7482;
+
+    --pastel-lime-bg: #14532D;
+    --pastel-lime-text: #DCFCE7;
+    --pastel-lavender-bg: #3B0764;
+    --pastel-lavender-text: #EDE9FE;
+
+    --status-acc-bg: #14532D;
+    --status-acc-text: #86EFAC;
+    --status-warn-bg: #78350F;
+    --status-warn-text: #FDE68A;
+    --status-crit-bg: #7F1D1D;
+    --status-crit-text: #FCA5A5;
+    --status-info-bg: #1E1B4B;
+    --status-info-text: #A5B4FC;
+
+    --shadow-bento: 0 16px 32px rgba(0, 0, 0, 0.35);
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+body {
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+a { color: inherit; text-decoration: none; }
+button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+
+/* Bento App Shell */
+.bento-shell {
+    display: flex;
+    gap: 20px;
+    padding: 20px;
+    min-height: 100vh;
+    background: var(--bg-canvas);
+}
+
+.bento-sidebar {
+    width: 240px;
+    flex-shrink: 0;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 24px;
+    padding: 24px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: sticky;
+    top: 20px;
+    height: calc(100vh - 40px);
+    overflow-y: auto;
+    z-index: 60;
+}
+
+.sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(2px);
+    z-index: 50;
+}
+
+.sidebar-backdrop.open {
+    display: block;
+}
+
+.mobile-menu-btn,
+.mobile-close-btn {
+    display: none;
+}
+
+.sidebar-top {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.brand-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 0 8px;
+}
+
+.brand-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.logo-mark {
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    background: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.nav-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.nav-pill {
+    height: 42px;
+    padding: 0 14px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--text-secondary);
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.15s ease;
+}
+
+.nav-pill:hover {
+    background: var(--bg-row);
+    color: var(--text-primary);
+}
+
+.nav-pill.active {
+    background: var(--cta-primary);
+    color: #FFFFFF;
+    font-weight: 600;
+}
+
+.nav-count {
+    min-width: 24px;
+    height: 22px;
+    padding: 0 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.nav-pill.active .nav-count {
+    background: var(--accent);
+    color: #FFFFFF;
+}
+
+[data-theme="dark"] .nav-pill.active .nav-count {
+    background: #FFFFFF;
+    color: #141518;
+}
+
+.sidebar-bottom {
+    border-top: 1px solid var(--border-color);
+    padding-top: 14px;
+    margin-top: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+/* Main Column & Floating Topbar */
+.bento-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.bento-topbar {
+    min-height: 64px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 24px;
+    padding: 10px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.topbar-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.topbar-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.circle-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    background: var(--bg-row);
+    border: 1px solid var(--border-color);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.circle-btn:hover { border-color: var(--accent); }
+
+.alert-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: #EF4444;
+    position: absolute;
+    top: 8px;
+    right: 8px;
+}
+
+.pill-toggle {
+    height: 40px;
+    padding: 0 14px;
+    border-radius: 999px;
+    background: var(--bg-row);
+    border: 1px solid var(--border-color);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-primary);
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.pill-toggle:hover { border-color: var(--accent); }
+
+.profile-pill {
+    height: 40px;
+    padding: 0 14px 0 6px;
+    border-radius: 999px;
+    background: var(--bg-row);
+    border: 1px solid var(--border-color);
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.avatar-circle {
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.avatar-md { width: 48px; height: 48px; font-size: 16px; }
+.avatar-lg { width: 88px; height: 88px; font-size: 28px; }
+
+/* Bento Cards & Subcards */
+.bento-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 24px;
+    padding: 24px;
+}
+
+.bento-subcard {
+    background: var(--bg-row);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 16px;
+}
+
+.bento-row {
+    background: var(--bg-row);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 14px 16px;
+}
+
+.bento-alert-banner {
+    border-radius: 20px;
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.pastel-lime {
+    background: var(--pastel-lime-bg);
+    color: var(--pastel-lime-text);
+    border-radius: 16px;
+    padding: 18px;
+}
+
+.pastel-lavender {
+    background: var(--pastel-lavender-bg);
+    color: var(--pastel-lavender-text);
+    border-radius: 16px;
+    padding: 18px;
+}
+
+/* Typography Helpers */
+.h-section { font-size: 18px; font-weight: 600; color: var(--text-primary); }
+.h-card { font-size: 15px; font-weight: 600; color: var(--text-primary); }
+.text-sec { color: var(--text-secondary); }
+.text-muted { color: var(--text-muted); }
+
+/* Inputs & Controls */
+.form-group { display: flex; flex-direction: column; gap: 8px; }
+.form-label { font-size: 14px; font-weight: 500; color: var(--text-primary); }
+
+.bento-input {
+    width: 100%;
+    height: 48px;
+    background: var(--bg-row);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 0 16px;
+    color: var(--text-primary);
+    outline: none;
+    transition: border-color 0.15s ease;
+}
+
+.bento-input:focus { border-color: var(--accent); }
+
+textarea.bento-input {
+    height: auto;
+    min-height: 92px;
+    padding: 14px 16px;
+    resize: vertical;
+}
+
+/* Pill Buttons */
+.btn-pill {
+    height: 44px;
+    padding: 0 22px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s ease;
+}
+
+.btn-pill-sm { height: 34px; padding: 0 14px; font-size: 12px; }
+.btn-pill-lg { height: 50px; padding: 0 26px; }
+
+.btn-dark { background: var(--cta-primary); color: #FFFFFF; }
+.btn-dark:hover { background: var(--cta-primary-hover); }
+
+.btn-orange { background: var(--accent); color: #FFFFFF; }
+.btn-orange:hover { background: var(--accent-hover); }
+
+.btn-soft {
+    background: var(--bg-row);
+    border-color: var(--border-color);
+    color: var(--text-primary);
+}
+.btn-soft:hover { border-color: var(--accent); }
+
+.btn-danger-solid { background: #B91C1C; color: #FFFFFF; }
+
+/* Status Pills */
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.pill-acc { background: var(--status-acc-bg); color: var(--status-acc-text); }
+.pill-warn { background: var(--status-warn-bg); color: var(--status-warn-text); }
+.pill-crit { background: var(--status-crit-bg); color: var(--status-crit-text); }
+.pill-info { background: var(--status-info-bg); color: var(--status-info-text); }
+
+/* Diagonal Striped Progress Bar */
+.striped-track {
+    width: 100%;
+    height: 16px;
+    border-radius: 999px;
+    background: var(--bg-row);
+    border: 1px solid var(--border-color);
+    overflow: hidden;
+}
+
+.striped-track-sm { height: 10px; }
+
+.striped-fill {
+    height: 100%;
+    border-radius: 999px;
+    background-color: var(--accent);
+    background-image: repeating-linear-gradient(
+        -55deg,
+        rgba(255, 255, 255, 0.28) 0px,
+        rgba(255, 255, 255, 0.28) 8px,
+        transparent 8px,
+        transparent 16px
+    );
+}
+
+.striped-fill-green { background-color: #10B981; }
+.striped-fill-red { background-color: #EF4444; }
+
+/* Filter Pills & Chips */
+.filter-pills { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+.filter-pill {
+    height: 34px;
+    padding: 0 14px;
+    border-radius: 999px;
+    background: var(--bg-row);
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.filter-pill.active {
+    background: var(--cta-primary);
+    border-color: var(--cta-primary);
+    color: #FFFFFF;
+    font-weight: 600;
+}
+
+/* Grids */
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+.split-profile { display: grid; grid-template-columns: 330px 1fr; gap: 20px; align-items: start; }
+.split-bento-right { display: grid; grid-template-columns: 1fr 430px; gap: 20px; align-items: start; }
+.split-eduway { display: grid; grid-template-columns: 1fr 460px; gap: 20px; align-items: start; }
+
+/* Koordinator Queue Row */
+.queue-row {
+    display: grid;
+    grid-template-columns: minmax(220px, 1fr) 185px auto 210px 165px;
+    align-items: center;
+    gap: 14px;
+}
+
+/* Filter Select Pill */
+.wali-select {
+    width: 300px;
+    max-width: 100%;
+    height: 38px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* Bento Table */
+.table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.bento-table {
+    width: 100%;
+    min-width: 720px;
+    border-collapse: separate;
+    border-spacing: 0 10px;
+}
+
+.bento-table thead th {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-secondary);
+    padding: 4px 14px;
+    text-align: left;
+}
+.bento-table tbody tr { background: var(--bg-row); transition: background-color 0.15s ease; }
+.bento-table tbody tr:hover { background: var(--bg-hover); }
+.bento-table tbody td {
+    padding: 14px;
+    border-top: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--border-color);
+    vertical-align: middle;
+}
+.bento-table tbody td:first-child { border-left: 1px solid var(--border-color); border-radius: 14px 0 0 14px; }
+.bento-table tbody td:last-child { border-right: 1px solid var(--border-color); border-radius: 0 14px 14px 0; }
+
+/* Login Bento Page */
+.login-bento-page {
+    min-height: 100vh;
+    background: var(--bg-canvas);
+    padding: 28px 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+}
+
+.login-grid-wrap {
+    width: 100%;
+    max-width: 940px;
+    display: grid;
+    grid-template-columns: 1fr 440px;
+    gap: 20px;
+    align-items: stretch;
+}
+
+/* Notification Dropdown & Toast */
+.notif-dropdown {
+    position: absolute;
+    top: 48px;
+    right: 0;
+    width: min(340px, calc(100vw - 32px));
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    padding: 16px;
+    box-shadow: var(--shadow-bento);
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 40;
+}
+.notif-dropdown.open { display: flex; }
+
+.toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    max-width: calc(100vw - 32px);
+    background: var(--cta-primary);
+    color: #FFFFFF;
+    padding: 12px 18px;
+    border-radius: 999px;
+    box-shadow: var(--shadow-bento);
+    font-size: 13px;
+    font-weight: 600;
+    z-index: 100;
+    display: none;
+}
+.toast.show { display: flex; align-items: center; gap: 8px; }
+
+/* ==========================================================================
+   Tablet Breakpoint (<= 1120px)
+   ========================================================================== */
+@media (max-width: 1120px) {
+    .bento-shell {
+        padding: 16px;
+        gap: 16px;
+    }
+
+    .bento-sidebar {
+        position: fixed;
+        top: 12px;
+        left: 12px;
+        bottom: 12px;
+        height: auto;
+        width: 260px;
+        transform: translateX(-120%);
+        transition: transform 0.22s ease;
+        box-shadow: var(--shadow-bento);
+    }
+
+    .bento-sidebar.open {
+        transform: translateX(0);
+    }
+
+    .mobile-menu-btn,
+    .mobile-close-btn {
+        display: inline-flex;
+    }
+
+    .login-grid-wrap,
+    .split-profile,
+    .split-bento-right,
+    .split-eduway {
+        grid-template-columns: 1fr;
+    }
+
+    .grid-5 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .grid-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .queue-row {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+/* ==========================================================================
+   Mobile Breakpoint (<= 768px)
+   ========================================================================== */
+@media (max-width: 768px) {
+    .bento-shell {
+        padding: 12px;
+        gap: 12px;
+    }
+
+    .bento-main {
+        gap: 14px;
+    }
+
+    .bento-topbar {
+        padding: 10px 14px;
+        border-radius: 20px;
+    }
+
+    .topbar-title {
+        font-size: 15px;
+        max-width: 200px;
+    }
+
+    .bento-card {
+        padding: 16px;
+        border-radius: 20px;
+    }
+
+    .bento-subcard {
+        padding: 14px;
+    }
+
+    .bento-alert-banner {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .bento-alert-banner .btn-pill {
+        width: 100%;
+    }
+
+    .grid-2,
+    .grid-4,
+    .grid-5,
+    .queue-row {
+        grid-template-columns: 1fr;
+    }
+
+    .queue-row .btn-pill {
+        width: 100% !important;
+    }
+
+    .wali-select {
+        width: 100%;
+    }
+
+    .login-bento-page {
+        padding: 16px;
+        gap: 16px;
+    }
+
+    .login-bento-page .bento-card {
+        padding: 22px 18px !important;
+    }
+
+    .profile-pill-text {
+        display: none;
+    }
+
+    .profile-pill {
+        padding: 0 6px;
+    }
+
+    .dropzone-row {
+        height: auto !important;
+        padding: 14px !important;
+        flex-direction: column;
+        align-items: flex-start !important;
+        gap: 10px;
+    }
+}
+
+/* Extra Small Mobile (<= 480px) */
+@media (max-width: 480px) {
+    .topbar-title {
+        max-width: 140px;
+        font-size: 14px;
+    }
+
+    .pill-toggle {
+        padding: 0 10px;
+        height: 36px;
+        font-size: 11px;
+    }
+
+    .circle-btn {
+        width: 36px;
+        height: 36px;
+    }
+
+    .profile-pill {
+        height: 36px;
+    }
+}

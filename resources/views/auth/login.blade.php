@@ -58,7 +58,7 @@
 
             <div class="v-field">
                 <label class="v-label" for="nomor_induk">NIM / NIP</label>
-                <input id="nomor_induk" name="nomor_induk" type="text" class="v-input font-mono" placeholder="Contoh: 2510755 / 198001012005011001" value="{{ old('nomor_induk', '198807152015042001') }}" required>
+                <input id="nomor_induk" name="nomor_induk" type="text" class="v-input font-mono" placeholder="Masukkan akun SSO Anda" value="{{ old('nomor_induk') }}" required>
             </div>
 
             <div class="v-field">
@@ -66,7 +66,7 @@
                     <label class="v-label" for="passwordField">Password</label>
                 </div>
                 <div style="position:relative;display:flex;align-items:center;">
-                    <input id="passwordField" name="password" type="password" class="v-input" style="padding-right:92px;" required>
+                    <input id="passwordField" name="password" type="password" class="v-input" style="padding-right:92px;" placeholder="Masukkan kata sandi Anda" required>
                     <button type="button" data-toggle-password="passwordField" style="position:absolute;right:14px;background:none;border:none;font-size:12px;font-weight:500;color:var(--v-text-sec);cursor:pointer;">Tampilkan</button>
                 </div>
             </div>

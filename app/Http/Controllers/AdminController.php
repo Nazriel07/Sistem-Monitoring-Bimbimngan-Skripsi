@@ -60,6 +60,8 @@ class AdminController extends Controller
 
         $data = $request->validate([
             'role_type' => ['required', Rule::in(['dosen', 'mahasiswa', 'koordinator', 'kaprodi'])],
+            'dosen_roles' => ['nullable', 'array', 'max:2'],
+            'dosen_roles.*' => ['nullable', 'in:kaprodi,dosen_pembimbing,dosen_wali'],
             'nomor_induk' => ['required', 'string', 'max:30', Rule::unique('users', 'nomor_induk')],
             'nama_lengkap' => ['required', 'string', 'max:150'],
             'email' => ['required', 'email', 'max:150', Rule::unique('users', 'email')],
@@ -108,12 +110,13 @@ class AdminController extends Controller
                     'last_activity_at' => now(),
                 ]);
             } elseif (in_array($data['role_type'], ['dosen', 'kaprodi'], true)) {
+                $roles = array_filter($data['dosen_roles'] ?? []);
                 $dosen = Dosen::create([
                     'user_id' => $user->id,
                     'nip' => trim($data['nomor_induk']),
                     'nama_dosen' => trim($data['nama_lengkap']),
-                    'is_kaprodi' => $data['role_type'] === 'kaprodi',
-                    'is_dosen_wali' => true,
+                    'is_kaprodi' => in_array('kaprodi', $roles, true) || $data['role_type'] === 'kaprodi',
+                    'is_dosen_wali' => in_array('dosen_wali', $roles, true),
                     'kuota_bimbingan_default' => (int) ($data['kuota_maksimal'] ?? 14),
                 ]);
 
@@ -139,6 +142,8 @@ class AdminController extends Controller
 
         $data = $request->validate([
             'role_type' => ['required', Rule::in(['dosen', 'mahasiswa', 'koordinator', 'kaprodi', 'admin'])],
+            'dosen_roles' => ['nullable', 'array', 'max:2'],
+            'dosen_roles.*' => ['nullable', 'in:kaprodi,dosen_pembimbing,dosen_wali'],
             'nomor_induk' => ['required', 'string', 'max:30', Rule::unique('users', 'nomor_induk')->ignore($user->id)],
             'nama_lengkap' => ['required', 'string', 'max:150'],
             'email' => ['required', 'email', 'max:150', Rule::unique('users', 'email')->ignore($user->id)],
@@ -184,10 +189,12 @@ class AdminController extends Controller
                 ]);
             } elseif ($user->dosen && in_array($data['role_type'], ['dosen', 'kaprodi'], true)) {
                 $quota = (int) ($data['kuota_maksimal'] ?? $user->dosen->kuota_bimbingan_default);
+                $roles = array_filter($data['dosen_roles'] ?? []);
                 $user->dosen->update([
                     'nip' => trim($data['nomor_induk']),
                     'nama_dosen' => trim($data['nama_lengkap']),
-                    'is_kaprodi' => $data['role_type'] === 'kaprodi',
+                    'is_kaprodi' => in_array('kaprodi', $roles, true) || $data['role_type'] === 'kaprodi',
+                    'is_dosen_wali' => in_array('dosen_wali', $roles, true),
                     'kuota_bimbingan_default' => $quota,
                 ]);
                 BebanBimbinganTahunan::updateOrCreate(

@@ -1,0 +1,12 @@
+nip,nama_lengkap,email,no_whatsapp,password,kuota_maksimal,keahlian,is_dosen_wali
+199911012024011001,"Dr. Andi Pratama, M.Kom.",andi.pratama@dummy.upi.edu,081310000001,password,12,"Rekayasa Perangkat Lunak, Machine Learning",1
+199912022024011002,"Siti Nurhaliza, S.Kom., M.T.",siti.nurhaliza@dummy.upi.edu,081310000002,password,10,"Sistem Informasi, Basis Data",1
+199913032024011003,"Dr. Rizky Ramadhan, M.Kom.",rizky.ramadhan@dummy.upi.edu,081310000003,password,8,"Computer Vision, AI / Data Science",1
+199914042024011004,"Maya Sari, S.Pd., M.Kom.",maya.sari@dummy.upi.edu,081310000004,password,14,"Multimedia Pembelajaran, Game Edukasi",1
+199915052024011005,"Dr. Fajar Nugroho, M.Kom.",fajar.nugroho@dummy.upi.edu,081310000005,password,10,"Jaringan Komputer, Keamanan Informasi",0
+199916062024011006,"Lala Aprilia, S.Kom., M.T.",lala.aprilia@dummy.upi.edu,081310000006,password,12,"Data Mining, Sistem Informasi",1
+199917072024011007,"Dr. Gita Puspita, M.Pd.",gita.puspita@dummy.upi.edu,081310000007,password,8,"Pendidikan Informatika, Media Pembelajaran",0
+199918082024011008,"Hendra Wijaya, S.Kom., M.Kom.",hendra.wijaya@dummy.upi.edu,081310000008,password,12,"Web Development, Mobile Development",1
+199919092024011009,"Nurul Hidayah, S.Pd., M.Kom.",nurul.hidayah@dummy.upi.edu,081310000009,password,10,"Game Edukasi, Multimedia Pembelajaran",1
+199920102024011010,"Dr. Irfan Maulana, M.Kom.",irfan.maulana@dummy.upi.edu,081310000010,password,8,"AI / Data Science, NLP",0
+199921112024011011,"Dewi Anggraini, S.Kom., M.T.",dewi.anggraini@dummy.upi.edu,081310000011,password,14,"Basis Data, Sistem Informasi",1

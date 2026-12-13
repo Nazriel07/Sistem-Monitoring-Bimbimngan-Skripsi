@@ -81,7 +81,40 @@
             <button type="button" id="adminCancelEditBtn" class="v-btn v-btn-ghost v-btn-sm" style="display:none;">Batal Edit</button>
         </div>
 
+        @if (!$activeMasterView)
+            <div class="v-filter-row">
+                <button type="button" class="v-filter-chip active" data-admin-type="dosen">Input Data Dosen</button>
+                <button type="button" class="v-filter-chip" data-admin-type="mahasiswa">Input Data Mahasiswa</button>
+                <button type="button" class="v-filter-chip" data-admin-type="koordinator">Koordinator</button>
+                <button type="button" class="v-filter-chip" data-admin-type="kaprodi">Kaprodi</button>
+            </div>
+        @endif
+
         <input type="hidden" name="role_type" id="newRole" value="{{ old('role_type', $activeMasterView === 'mahasiswa' ? 'mahasiswa' : ($activeMasterView === 'koordinator' ? 'koordinator' : 'dosen')) }}">
+
+        @php
+            $oldDosenRoles = old('dosen_roles', []);
+            $oldRole1 = $oldDosenRoles[0] ?? '';
+            $oldRole2 = $oldDosenRoles[1] ?? '';
+        @endphp
+        <div id="adminRoleField" class="v-field" style="{{ !in_array($activeMasterView, ['dosen', null], true) ? 'display:none;' : '' }}">
+            <label class="v-label" for="newDosenRole1">Role Dosen</label>
+            <div class="v-grid-2" style="gap:10px;">
+                <select id="newDosenRole1" name="dosen_roles[]" class="v-select">
+                    <option value="">-- Role Pertama --</option>
+                    <option value="kaprodi" {{ $oldRole1 === 'kaprodi' ? 'selected' : '' }}>Kaprodi</option>
+                    <option value="dosen_pembimbing" {{ $oldRole1 === 'dosen_pembimbing' ? 'selected' : '' }}>Dosen Pembimbing</option>
+                    <option value="dosen_wali" {{ $oldRole1 === 'dosen_wali' ? 'selected' : '' }}>Dosen Wali</option>
+                </select>
+                <select id="newDosenRole2" name="dosen_roles[]" class="v-select">
+                    <option value="">-- Role Kedua (opsional) --</option>
+                    <option value="kaprodi" {{ $oldRole2 === 'kaprodi' ? 'selected' : '' }}>Kaprodi</option>
+                    <option value="dosen_pembimbing" {{ $oldRole2 === 'dosen_pembimbing' ? 'selected' : '' }}>Dosen Pembimbing</option>
+                    <option value="dosen_wali" {{ $oldRole2 === 'dosen_wali' ? 'selected' : '' }}>Dosen Wali</option>
+                </select>
+            </div>
+            <div style="font-size:11px;color:var(--v-text-sec);margin-top:4px;">Bisa pilih dua, misalnya Dosen Wali + Dosen Pembimbing.</div>
+        </div>
 
         <div class="v-grid-2" style="gap:16px;">
             <div class="v-field">
@@ -107,7 +140,10 @@
             </div>
             <div class="v-field">
                 <label class="v-label" for="newPassword">Password Akun</label>
-                <input id="newPassword" name="password" type="password" class="v-input" placeholder="Kosongkan jika menggunakan NIM/NIP" value="{{ old('password') }}">
+                <div style="position:relative;display:flex;align-items:center;">
+                    <input id="newPassword" name="password" type="password" class="v-input" style="padding-right:92px;" placeholder="Kosongkan jika menggunakan NIM/NIP" value="{{ old('password') }}">
+                    <button type="button" data-toggle-password="newPassword" style="position:absolute;right:14px;background:none;border:none;font-size:12px;font-weight:500;color:var(--v-text-sec);cursor:pointer;">Tampilkan</button>
+                </div>
             </div>
         </div>
 
@@ -120,7 +156,7 @@
 
             <div class="v-field">
                 <label class="v-label" for="newQuota">Kuota Maksimal Bimbingan (Mahasiswa)</label>
-                <input id="newQuota" name="kuota_maksimal" type="number" min="1" max="40" class="v-input font-mono" value="{{ old('kuota_maksimal', 14) }}">
+                <input id="newQuota" name="kuota_maksimal" type="number" min="1" max="40" class="v-input font-mono" value="{{ old('kuota_maksimal') }}">
             </div>
         </div>
 
@@ -143,7 +179,7 @@
 
             <div class="v-field">
                 <label class="v-label" for="newProdi">Program Studi</label>
-                <input id="newProdi" name="prodi" type="text" class="v-input" value="{{ old('prodi', 'Pendidikan Ilmu Komputer') }}">
+                <input id="newProdi" name="prodi" type="text" class="v-input" placeholder="Contoh: Pendidikan Ilmu Komputer" value="{{ old('prodi') }}">
             </div>
 
         </div>
@@ -165,7 +201,7 @@
 {{-- Filter Master Data --}}
 @if (!$activeMasterView)
     <div class="v-filter-row">
-        <button type="button" class="v-filter-chip active" data-master-filter="all">Semua Akun ({{ $users->count() }})</button>
+        <button type="button" class="v-filter-chip active" data-master-filter="all">Semua ({{ $users->count() }})</button>
         <button type="button" class="v-filter-chip" data-master-filter="dosen">Dosen ({{ $stats['dosen'] }})</button>
         <button type="button" class="v-filter-chip" data-master-filter="mahasiswa">Mahasiswa ({{ $stats['mahasiswa'] }})</button>
         <button type="button" class="v-filter-chip" data-master-filter="koordinator">Koordinator &amp; Admin</button>
@@ -243,6 +279,7 @@
                                         data-email="{{ $u->email }}"
                                         data-wa="{{ $u->no_whatsapp }}"
                                         data-expertise="{{ $keahlianCsv }}"
+                                        data-dosen-roles="{{ $u->dosen ? implode(',', array_filter([$u->dosen->is_kaprodi ? 'kaprodi' : null, $u->dosen->is_dosen_wali ? 'dosen_wali' : null])) : '' }}"
                                         data-quota="{{ $u->dosen?->kuota_bimbingan_default ?? 14 }}"
                                         data-angkatan="{{ $u->mahasiswa?->angkatan ?? 2023 }}"
                                         data-prodi="{{ $u->mahasiswa?->prodi ?? 'Pendidikan Ilmu Komputer' }}"

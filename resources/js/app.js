@@ -266,6 +266,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const lblNewCode = document.getElementById('lblNewCode');
     const lblNewName = document.getElementById('lblNewName');
     const newRoleInput = document.getElementById('newRole');
+    const adminRoleField = document.getElementById('adminRoleField');
+    const dosenRole1Input = document.getElementById('newDosenRole1');
+    const dosenRole2Input = document.getElementById('newDosenRole2');
     const newNipInput = document.getElementById('newNip');
     const newNameInput = document.getElementById('newName');
     const newEmailInput = document.getElementById('newEmail');
@@ -289,6 +292,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const isMhs = type === 'mahasiswa';
         const isDosenOrKaprodi = type === 'dosen' || type === 'kaprodi';
 
+        if (adminRoleField) adminRoleField.style.display = type === 'dosen' ? '' : 'none';
         if (adminDosenFields) adminDosenFields.style.display = isDosenOrKaprodi ? 'grid' : 'none';
         if (adminMhsFields) adminMhsFields.style.display = isMhs ? 'grid' : 'none';
         if (lblNewCode) lblNewCode.textContent = isMhs ? 'NIM Mahasiswa (Akun SSO UPI)' : 'NIP Pegawai (Akun SSO UPI)';
@@ -316,6 +320,9 @@ document.addEventListener('DOMContentLoaded', () => {
             newPasswordInput.placeholder = 'Kosongkan jika menggunakan NIM/NIP';
         }
         setAdminFormType('dosen');
+        if (newRoleInput) newRoleInput.value = '';
+        if (dosenRole1Input) dosenRole1Input.value = '';
+        if (dosenRole2Input) dosenRole2Input.value = '';
     }
 
     document.querySelectorAll('[data-admin-type]').forEach((btn) => {
@@ -324,6 +331,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (adminForm) {
         const activeMasterView = adminForm.getAttribute('data-active-master-view');
+        const initialRole = newRoleInput ? newRoleInput.value : '';
         if (activeMasterView === 'mahasiswa') {
             setAdminFormType('mahasiswa');
         } else if (activeMasterView === 'koordinator') {
@@ -331,6 +339,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } else if (activeMasterView === 'dosen') {
             setAdminFormType('dosen');
         }
+        if (newRoleInput) newRoleInput.value = initialRole;
     }
 
     if (adminCancelBtn) {
@@ -347,6 +356,10 @@ document.addEventListener('DOMContentLoaded', () => {
             adminForm.action = adminForm.getAttribute('data-update-template').replace('__ID__', id);
             if (adminMethod) adminMethod.value = 'PUT';
             setAdminFormType(role);
+
+            const savedRoles = (btn.getAttribute('data-dosen-roles') || '').split(',').filter(Boolean);
+            if (dosenRole1Input) dosenRole1Input.value = savedRoles[0] || '';
+            if (dosenRole2Input) dosenRole2Input.value = savedRoles[1] || '';
 
             if (newNipInput) newNipInput.value = btn.getAttribute('data-code') || '';
             if (newNameInput) newNameInput.value = btn.getAttribute('data-name') || '';

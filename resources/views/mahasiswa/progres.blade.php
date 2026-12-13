@@ -9,7 +9,7 @@
         <h1 class="v-h2">Progres Bimbingan &amp; Riwayat</h1>
         <p class="v-sub" style="margin-top:4px;">Laporkan aktivitas terkini, tautkan draf Google Docs, dan balas komentar revisi dosen.</p>
     </div>
-    <a href="{{ route('mahasiswa.jadwal') }}" class="v-btn v-btn-primary">+ Ajukan Booking Bimbingan</a>
+    <a href="{{ route('mahasiswa.jadwal') }}" class="v-btn v-btn-primary">Ajukan Booking Bimbingan</a>
 </div>
 
 <div class="v-filter-row">

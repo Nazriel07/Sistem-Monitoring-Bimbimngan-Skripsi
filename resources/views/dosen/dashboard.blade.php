@@ -64,6 +64,7 @@
                 <tr>
                     <th style="width:190px;">Mahasiswa &amp; NIM</th>
                     <th style="width:80px;">Angk.</th>
+                    <th>Judul Skripsi</th>
                     <th style="width:185px;">Pendamping (P2)</th>
                     <th style="width:130px;">Progres Bab</th>
                     <th>Aktivitas Terkini</th>
@@ -79,6 +80,7 @@
                             <div class="font-mono" style="font-size:12px;color:var(--v-text-sec);">{{ $r->nim }}</div>
                         </td>
                         <td class="font-mono" style="font-size:13px;">{{ $r->angkatan }}</td>
+                        <td style="font-size:13px;">{{ $r->judul }}</td>
                         <td style="font-size:13px;color:var(--v-text-sec);">{{ $r->pendamping }}</td>
                         <td style="font-size:13px;font-weight:500;">{{ $r->tahap }}</td>
                         <td style="font-size:13px;color:{{ $r->isPasif ? 'var(--status-crit-text)' : 'var(--v-text-sec)' }};font-weight:{{ $r->isPasif ? '500' : '400' }};">
@@ -89,7 +91,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="7" style="text-align:center;color:var(--v-text-sec);padding:24px;">Belum ada mahasiswa bimbingan terdaftar.</td>
+                        <td colspan="8" style="text-align:center;color:var(--v-text-sec);padding:24px;">Belum ada mahasiswa bimbingan terdaftar.</td>
                     </tr>
                 @endforelse
             </tbody>

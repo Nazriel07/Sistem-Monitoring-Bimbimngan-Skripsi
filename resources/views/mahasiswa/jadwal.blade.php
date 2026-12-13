@@ -112,7 +112,6 @@
 
             <div class="v-card-strip" style="padding:14px 24px;">
                 <span>FORM BOOKING BIMBINGAN</span>
-                <span class="font-mono" style="color:#94A3B8;font-size:11px;">SIMPAN KE DB</span>
             </div>
 
             <div class="v-card-body" style="display:flex;flex-direction:column;gap:16px;">

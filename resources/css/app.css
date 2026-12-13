@@ -160,10 +160,12 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; colo
     flex-direction: column;
     justify-content: space-between;
     gap: 20px;
-    position: sticky;
+    position: fixed;
+    left: 0;
+    bottom: 0;
     top: 0;
     height: 100vh;
-    overflow-y: auto;
+    overflow: hidden;
     z-index: 50;
 }
 
@@ -171,6 +173,10 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; colo
     display: flex;
     flex-direction: column;
     gap: 20px;
+    min-height: 0;
+    flex: 1 1 auto;
+    overflow-y: auto;
+    scrollbar-width: thin;
 }
 
 .v-brand-row {
@@ -248,6 +254,7 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; colo
     display: flex;
     align-items: center;
     gap: 10px;
+    flex-shrink: 0;
 }
 
 .v-main {
@@ -255,6 +262,7 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; colo
     min-width: 0;
     display: flex;
     flex-direction: column;
+    margin-left: 260px;
 }
 
 /* Topbar (height: 64px) */
@@ -776,6 +784,7 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; colo
 
 /* Grids */
 .v-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.v-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .v-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 .v-split-profile { display: grid; grid-template-columns: 310px minmax(0, 1fr); gap: 24px; align-items: start; }
 .v-split-right-modal { display: grid; grid-template-columns: minmax(0, 1fr) 440px; gap: 24px; align-items: start; }
@@ -818,6 +827,37 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; colo
     border: 1px solid var(--v-border);
     box-shadow: var(--shadow-md);
     overflow: hidden;
+}
+
+.v-login-footer {
+    position: relative;
+    color: var(--v-text-sec);
+    font-size: 12px;
+    text-align: center;
+    cursor: default;
+}
+
+.v-login-footer::after {
+    content: attr(data-hover-name);
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 8px);
+    transform: translate(-50%, 4px);
+    padding: 7px 12px;
+    border-radius: 6px;
+    background: var(--v-strip-bg);
+    color: var(--v-strip-text);
+    font-size: 12px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.v-login-footer:hover::after,
+.v-login-footer:focus-visible::after {
+    opacity: 1;
+    transform: translate(-50%, 0);
 }
 
 /* Notification Dropdown & Toast */
@@ -875,6 +915,10 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; colo
    Tablet Breakpoint (<= 1120px)
    ========================================================================== */
 @media (max-width: 1120px) {
+    .v-main {
+        margin-left: 0;
+    }
+
     .v-sidebar {
         position: fixed;
         top: 0;
@@ -910,6 +954,9 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; colo
     }
 
     .v-grid-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .v-grid-3 {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
@@ -958,6 +1005,7 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; colo
     }
 
     .v-grid-2,
+    .v-grid-3,
     .v-grid-4 {
         grid-template-columns: 1fr;
     }

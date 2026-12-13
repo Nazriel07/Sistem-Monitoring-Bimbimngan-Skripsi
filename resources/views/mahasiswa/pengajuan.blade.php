@@ -9,7 +9,6 @@
     <div class="v-card-stripped">
         <div class="v-card-strip">
             <span>STATE SUDAH ACC • PENETAPAN PEMBIMBING SKRIPSI</span>
-            <span class="font-mono" style="color:#94A3B8;font-size:11px;">{{ $skripsiAktif->nomor_sk ?? 'SK DALAM PROSES ADMIN' }}</span>
         </div>
 
         <div class="v-card-body" style="display:flex;flex-direction:column;gap:18px;">

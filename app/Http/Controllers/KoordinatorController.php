@@ -13,8 +13,19 @@ use Illuminate\Support\Facades\DB;
 
 class KoordinatorController extends Controller
 {
+    private function ensureKoordinator(): void
+    {
+        abort_unless(
+            Auth::user()?->role === 'koordinator_skripsi',
+            403,
+            'Hanya Koordinator Skripsi yang berhak menetapkan pembimbing mahasiswa.'
+        );
+    }
+
     public function index()
     {
+        $this->ensureKoordinator();
+
         $bebanDosen = DB::table('v_beban_bimbingan_dosen')
             ->orderBy('total_bimbingan_aktif')
             ->get();
@@ -43,8 +54,48 @@ class KoordinatorController extends Controller
         return view('koordinator.penetapan', compact('bebanDosen', 'bebanMap', 'allDosen', 'queue', 'recentApproved'));
     }
 
+    public function dosenIndex()
+    {
+        $this->ensureKoordinator();
+
+        $dosen = Dosen::with('user')->orderBy('nama_dosen')->get();
+        $assignments = DB::table('skripsi_bimbingan')
+            ->where('status_skripsi', 'aktif')
+            ->whereNotNull('pembimbing_1_id')
+            ->select('pembimbing_1_id as dosen_id')
+            ->unionAll(
+                DB::table('skripsi_bimbingan')
+                    ->where('status_skripsi', 'aktif')
+                    ->whereNotNull('pembimbing_2_id')
+                    ->select('pembimbing_2_id as dosen_id')
+            )
+            ->get()
+            ->countBy('dosen_id');
+
+        return view('koordinator.dosen', compact('dosen', 'assignments'));
+    }
+
+    public function dosenDetail(int $id)
+    {
+        $this->ensureKoordinator();
+
+        $dosen = Dosen::with('user')->findOrFail($id);
+        $skripsiList = SkripsiBimbingan::with('mahasiswa')
+            ->where('status_skripsi', 'aktif')
+            ->where(function ($query) use ($dosen) {
+                $query->where('pembimbing_1_id', $dosen->id)
+                    ->orWhere('pembimbing_2_id', $dosen->id);
+            })
+            ->orderBy('judul_final')
+            ->get();
+
+        return view('koordinator.dosen-detail', compact('dosen', 'skripsiList'));
+    }
+
     public function approve(Request $request, int $id): RedirectResponse
     {
+        $this->ensureKoordinator();
+
         $data = $request->validate([
             'pembimbing_1_id' => ['required', 'exists:dosen,id'],
             'pembimbing_2_id' => ['nullable', 'exists:dosen,id', 'different:pembimbing_1_id'],
@@ -107,6 +158,8 @@ class KoordinatorController extends Controller
 
     public function requestRevision(Request $request, int $id): RedirectResponse
     {
+        $this->ensureKoordinator();
+
         $data = $request->validate([
             'catatan_koordinator' => ['required', 'string', 'max:500'],
         ]);

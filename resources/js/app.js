@@ -234,17 +234,14 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Kaprodi Angkatan + Perwalian Filter
+    // Kaprodi Angkatan Filter
     let activeAngkatan = 'all';
-    let onlyPerwalian = false;
 
     function applyKaprodiFilters() {
         document.querySelectorAll('[data-angkatan-row]').forEach((row) => {
             const rowAngk = row.getAttribute('data-angkatan-row');
-            const isWali = row.getAttribute('data-wali-saya') === '1';
             const matchAngk = activeAngkatan === 'all' || rowAngk === activeAngkatan;
-            const matchWali = !onlyPerwalian || isWali;
-            row.style.display = (matchAngk && matchWali) ? '' : 'none';
+            row.style.display = matchAngk ? '' : 'none';
         });
     }
 
@@ -257,13 +254,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    const waliToggle = document.getElementById('filterWaliToggle');
-    if (waliToggle) {
-        waliToggle.addEventListener('click', () => {
-            onlyPerwalian = waliToggle.classList.contains('active');
-            applyKaprodiFilters();
-        });
-    }
 
     // Admin DB Form Mode Switcher + Edit / Delete Wiring
     const adminForm = document.getElementById('adminDbUserForm');
@@ -271,7 +261,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const adminCancelBtn = document.getElementById('adminCancelEditBtn');
     const adminSubmitBtn = document.getElementById('adminSubmitUserBtn');
     const adminBannerTitle = document.getElementById('adminFormBannerTitle');
-    const adminModeBadge = document.getElementById('adminFormModeBadge');
     const adminDosenFields = document.getElementById('adminDosenFields');
     const adminMhsFields = document.getElementById('adminMhsFields');
     const lblNewCode = document.getElementById('lblNewCode');
@@ -281,6 +270,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const newNameInput = document.getElementById('newName');
     const newEmailInput = document.getElementById('newEmail');
     const newWaInput = document.getElementById('newWa');
+    const newPasswordInput = document.getElementById('newPassword');
     const newExpInput = document.getElementById('newExpertise');
     const newQuotaInput = document.getElementById('newQuota');
     const newAngkatanInput = document.getElementById('newAngkatan');
@@ -306,10 +296,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (!isEditMode && adminSubmitBtn) {
             adminSubmitBtn.textContent = isMhs
-                ? '+ Simpan Data Mahasiswa'
+                ? 'Simpan Data Mahasiswa'
                 : type === 'dosen'
-                    ? '+ Simpan Data Dosen'
-                    : '+ Simpan Akun';
+                    ? 'Simpan Data Dosen'
+                    : 'Simpan Akun';
         }
     }
 
@@ -320,14 +310,28 @@ document.addEventListener('DOMContentLoaded', () => {
         if (adminMethod) adminMethod.value = 'POST';
         if (adminCancelBtn) adminCancelBtn.style.display = 'none';
         if (adminBannerTitle) adminBannerTitle.textContent = 'INPUT DATA DOSEN / MAHASISWA BARU';
-        if (adminModeBadge) adminModeBadge.textContent = 'MODE TAMBAH • SIMPAN KE MYSQL';
         adminForm.reset();
+        if (newPasswordInput) {
+            newPasswordInput.value = '';
+            newPasswordInput.placeholder = 'Kosongkan jika menggunakan NIM/NIP';
+        }
         setAdminFormType('dosen');
     }
 
     document.querySelectorAll('[data-admin-type]').forEach((btn) => {
         btn.addEventListener('click', () => setAdminFormType(btn.getAttribute('data-admin-type')));
     });
+
+    if (adminForm) {
+        const activeMasterView = adminForm.getAttribute('data-active-master-view');
+        if (activeMasterView === 'mahasiswa') {
+            setAdminFormType('mahasiswa');
+        } else if (activeMasterView === 'koordinator') {
+            setAdminFormType('koordinator');
+        } else if (activeMasterView === 'dosen') {
+            setAdminFormType('dosen');
+        }
+    }
 
     if (adminCancelBtn) {
         adminCancelBtn.addEventListener('click', resetAdminForm);
@@ -348,6 +352,10 @@ document.addEventListener('DOMContentLoaded', () => {
             if (newNameInput) newNameInput.value = btn.getAttribute('data-name') || '';
             if (newEmailInput) newEmailInput.value = btn.getAttribute('data-email') || '';
             if (newWaInput) newWaInput.value = btn.getAttribute('data-wa') || '';
+            if (newPasswordInput) {
+                newPasswordInput.value = '';
+                newPasswordInput.placeholder = 'Kosongkan jika tidak ingin mengubah password';
+            }
             if (newExpInput) newExpInput.value = btn.getAttribute('data-expertise') || '';
             if (newQuotaInput) newQuotaInput.value = btn.getAttribute('data-quota') || '14';
             if (newAngkatanInput) newAngkatanInput.value = btn.getAttribute('data-angkatan') || '2023';
@@ -356,7 +364,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (adminCancelBtn) adminCancelBtn.style.display = 'inline-flex';
             if (adminBannerTitle) adminBannerTitle.textContent = `EDIT DATA: ${newNameInput?.value || ''}`;
-            if (adminModeBadge) adminModeBadge.textContent = 'MODE EDIT • UPDATE MYSQL';
             if (adminSubmitBtn) adminSubmitBtn.textContent = 'Simpan Perubahan Data';
 
             adminForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -398,5 +405,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 row.style.display = (val === 'all' || r === val) ? '' : 'none';
             });
         });
+        const activeAdminMasterView = document.querySelector('[data-admin-master-view]');
+        if (activeAdminMasterView) {
+            const initialView = activeAdminMasterView.getAttribute('data-admin-master-view');
+            if (initialView) {
+                const initialFilter = document.querySelector(`[data-master-filter="${initialView}"]`);
+                if (initialFilter) initialFilter.click();
+            }
+        }
     });
 });

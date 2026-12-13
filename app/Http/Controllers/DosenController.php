@@ -26,6 +26,65 @@ class DosenController extends Controller
         return Dosen::with(['user', 'keahlian', 'jadwalKetersediaan'])->orderBy('id')->firstOrFail();
     }
 
+    public function perwalian()
+    {
+        $dosen = $this->currentDosen();
+        abort_unless(
+            $dosen->is_dosen_wali,
+            403,
+            'Hanya dosen dengan fungsi Dosen Wali yang dapat membuka halaman perwalian.'
+        );
+
+        $rows = Mahasiswa::with([
+            'user',
+            'skripsiAktif.pembimbing1.user',
+            'skripsiAktif.pembimbing2.user',
+        ])
+            ->where('dosen_wali_id', $dosen->id)
+            ->orderBy('angkatan')
+            ->orderBy('nama_mahasiswa')
+            ->get();
+
+        $mapped = $rows->map(function (Mahasiswa $m) {
+            $skripsi = $m->skripsiAktif;
+            $p1 = $skripsi?->pembimbing1?->fullName();
+            $p2 = $skripsi?->pembimbing2?->fullName();
+            $isPasif = $m->last_activity_at && $m->last_activity_at->diffInDays(now()) > 30;
+
+            if ($isPasif) {
+                $statusLabel = 'PASIF >1 BULAN';
+                $statusClass = 'v-chip-err';
+            } elseif ($m->status_aktif_skripsi === 'pra_sidang' || $skripsi?->tahap_saat_ini === 'Pra-Sidang') {
+                $statusLabel = 'SIAP PRA-SIDANG';
+                $statusClass = 'v-chip-acc';
+            } elseif ($m->status_aktif_skripsi === 'bimbingan') {
+                $statusLabel = 'BIMBINGAN AKTIF';
+                $statusClass = 'v-chip-acc';
+            } elseif ($m->status_aktif_skripsi === 'pengajuan_judul') {
+                $statusLabel = 'PENGAJUAN JUDUL';
+                $statusClass = 'v-chip-info';
+            } else {
+                $statusLabel = strtoupper(str_replace('_', ' ', $m->status_aktif_skripsi));
+                $statusClass = 'v-chip-neutral';
+            }
+
+            return (object) [
+                'nim' => $m->nim,
+                'nama' => $m->nama_mahasiswa,
+                'angkatan' => (string) $m->angkatan,
+                'whatsapp' => $m->user?->no_whatsapp,
+                'pembimbing' => $p1 ? ($p2 ? "{$p1} / {$p2}" : $p1) : 'Menunggu Penetapan Koordinator',
+                'tahap' => $skripsi?->tahap_saat_ini ?? 'Belum Mengajukan',
+                'statusLabel' => $statusLabel,
+                'statusClass' => $statusClass,
+                'isPasif' => (bool) $isPasif,
+                'updated' => $m->last_activity_at ? $m->last_activity_at->format('d/m/Y') : '—',
+            ];
+        });
+
+        return view('dosen.perwalian', compact('dosen', 'mapped'));
+    }
+
     public function dashboard()
     {
         $dosen = $this->currentDosen();
@@ -95,6 +154,7 @@ class DosenController extends Controller
                 'nim' => $mhs->nim,
                 'nama' => $mhs->nama_mahasiswa,
                 'angkatan' => $mhs->angkatan,
+                'judul' => $s->judul_final,
                 'whatsapp' => $mhs->user?->no_whatsapp,
                 'pendamping' => $pendamping,
                 'tahap' => $s->tahap_saat_ini,

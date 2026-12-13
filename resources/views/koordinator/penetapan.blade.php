@@ -1,22 +1,21 @@
 @extends('layouts.app', ['role' => 'koordinator'])
 
-@section('title', '08 - Koordinator: Ploting Pembimbing & Beban Kerja — MOBKRIP')
-@section('breadcrumb', 'Koordinator Skripsi  /  Ploting Pembimbing & Beban Kerja')
+@section('title', '08 - Koordinator: Ploting Pembimbing & Kuota — MOBKRIP')
+@section('breadcrumb', 'Koordinator Skripsi  /  Ploting Pembimbing & Kuota')
 
 @section('content')
 <div class="v-page-header">
     <div>
-        <h1 class="v-h2">Ploting Pembimbing &amp; Distribusi Beban Kerja</h1>
+        <h1 class="v-h2">Ploting Pembimbing &amp; Distribusi Kuota</h1>
         <p class="v-sub" style="margin-top:4px;">Verifikasi kelayakan judul (Setujui / Minta Perbaikan), lalu ploting P1 &amp; P2 secara merata.</p>
     </div>
     <span class="v-chip v-chip-info font-mono" style="font-size:12px;">{{ $queue->count() }} ANTREAN PENGAJUAN JUDUL</span>
 </div>
 
-{{-- Widget Proporsi Beban Bimbingan per Tahun dari v_beban_bimbingan_dosen --}}
+{{-- Widget Proporsi Kuota Bimbingan per Tahun --}}
 <div class="v-card" style="padding:20px 24px;display:flex;flex-direction:column;gap:14px;">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
-        <h2 class="v-h4">Proporsi Beban Bimbingan per Tahun (Sisa Angkatan Lama + Angkatan Baru)</h2>
-        <span class="font-mono" style="font-size:12px;font-weight:500;color:var(--v-sage);">SUMBER: v_beban_bimbingan_dosen</span>
+        <h2 class="v-h4">Proporsi Kuota Bimbingan per Tahun</h2>
     </div>
 
     <div class="v-grid-4" style="gap:14px;">
@@ -29,7 +28,7 @@
                 $pct = min(100, (int) round(($aktif / $kuotaMax) * 100));
                 $isIdeal = $pct < 75;
             @endphp
-            <div class="v-subbox" style="display:flex;flex-direction:column;gap:8px;padding:12px 14px;{{ $isIdeal ? 'border-color:var(--v-sage);' : '' }}">
+            <div class="v-subbox" style="display:flex;flex-direction:column;gap:8px;padding:12px 14px;">
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
                     <span style="font-size:13px;font-weight:600;">{{ $bd->nama_dosen }}</span>
                     <span class="font-mono" style="font-size:13px;font-weight:600;color:{{ $isIdeal ? 'var(--v-sage)' : 'var(--status-warn-text)' }};">
@@ -40,7 +39,7 @@
                     <div style="width:{{ $pct }}%;height:100%;background:{{ $isIdeal ? 'var(--v-sage)' : '#EAB308' }};border-radius:4px;"></div>
                 </div>
                 <div class="font-mono" style="font-size:11px;color:{{ $isIdeal ? 'var(--v-sage)' : 'var(--v-text-sec)' }};">
-                    Sisa Lama: {{ $sisaLama }} + Baru: {{ $baru }} {{ $isIdeal ? '(Ideal)' : '' }}
+                    Kuota tersedia: {{ max(0, $kuotaMax - $aktif) }} {{ $isIdeal ? '(Ideal)' : '' }}
                 </div>
             </div>
         @endforeach
@@ -53,7 +52,8 @@
         <table class="v-table">
             <thead>
                 <tr>
-                    <th>Mahasiswa &amp; Judul Diajukan</th>
+                    <th style="width:190px;">Mahasiswa &amp; NIM</th>
+                    <th>Judul Diajukan</th>
                     <th style="width:190px;">Preferensi &amp; Keahlian</th>
                     <th style="width:165px;">Surat Rekomendasi</th>
                     <th style="width:240px;">Assign P1 &amp; P2</th>
@@ -67,15 +67,13 @@
                             <div style="font-weight:600;">
                                 {{ $pj->mahasiswa->nama_mahasiswa }} • <span class="font-mono">{{ $pj->mahasiswa->nim }}</span>
                             </div>
-                            <div style="font-size:13px;color:var(--v-text-sec);margin-top:4px;line-height:1.4;">
-                                {{ $pj->judul_skripsi }}
-                            </div>
                             @if ($pj->status_verifikasi === 'revisi_judul')
                                 <div style="margin-top:6px;">
                                     <span class="v-chip v-chip-warn">MENUNGGU PERBAIKAN MHS</span>
                                 </div>
                             @endif
                         </td>
+                        <td style="font-size:13px;line-height:1.4;">{{ $pj->judul_skripsi }}</td>
                         <td>
                             <div style="font-size:13px;font-weight:500;">P1: {{ $pj->preferensiPembimbing1?->fullName() ?? 'Belum Memilih' }}</div>
                             @if ($pj->bidangKeahlian)
@@ -131,7 +129,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="5" style="text-align:center;color:var(--v-text-sec);padding:24px;">Semua pengajuan judul telah diproses dan ditetapkan pembimbingnya.</td>
+                        <td colspan="6" style="text-align:center;color:var(--v-text-sec);padding:24px;">Semua pengajuan judul telah diproses dan ditetapkan pembimbingnya.</td>
                     </tr>
                 @endforelse
             </tbody>

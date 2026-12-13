@@ -18,6 +18,7 @@ class Mahasiswa extends Model
         'angkatan',
         'prodi',
         'dosen_wali_id',
+        'dokumen_mahasiswa',
         'status_aktif_skripsi',
         'last_activity_at',
     ];

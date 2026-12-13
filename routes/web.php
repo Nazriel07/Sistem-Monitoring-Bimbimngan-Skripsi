@@ -29,7 +29,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/master', [AdminController::class, 'store'])->name('master.store');
         Route::put('/master/{id}', [AdminController::class, 'update'])->name('master.update');
         Route::delete('/master/{id}', [AdminController::class, 'destroy'])->name('master.destroy');
-        Route::post('/sk/{skripsiId}', [AdminController::class, 'issueSk'])->name('sk.issue');
+        Route::post('/import/{type}', [AdminController::class, 'importExcel'])->name('import');
+        Route::get('/template/{type}', [AdminController::class, 'downloadTemplate'])->name('template');
     });
 
     Route::prefix('mahasiswa')->name('mahasiswa.')->group(function () {
@@ -47,6 +48,7 @@ Route::middleware('auth')->group(function () {
 
     Route::prefix('dosen')->name('dosen.')->group(function () {
         Route::get('/dashboard', [DosenController::class, 'dashboard'])->name('dashboard');
+        Route::get('/perwalian', [DosenController::class, 'perwalian'])->name('perwalian');
         Route::get('/detail/{nim?}', [DosenController::class, 'detail'])->name('detail');
         Route::post('/detail/{nim}/revisi', [DosenController::class, 'storeRevisi'])->name('revisi.store');
         Route::post('/jadwal', [DosenController::class, 'storeJadwal'])->name('jadwal.store');
@@ -54,6 +56,8 @@ Route::middleware('auth')->group(function () {
 
     Route::prefix('koordinator')->name('koordinator.')->group(function () {
         Route::get('/penetapan', [KoordinatorController::class, 'index'])->name('penetapan');
+        Route::get('/dosen-pembimbing', [KoordinatorController::class, 'dosenIndex'])->name('dosen');
+        Route::get('/dosen-pembimbing/{id}', [KoordinatorController::class, 'dosenDetail'])->name('dosen.detail');
         Route::post('/penetapan/{id}/approve', [KoordinatorController::class, 'approve'])->name('penetapan.approve');
         Route::post('/penetapan/{id}/revisi', [KoordinatorController::class, 'requestRevision'])->name('penetapan.revisi');
     });

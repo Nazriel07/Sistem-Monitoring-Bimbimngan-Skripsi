@@ -64,10 +64,9 @@
             <div class="v-field">
                 <div style="display:flex;align-items:center;justify-content:space-between;">
                     <label class="v-label" for="passwordField">Password</label>
-                    <span class="font-mono" style="font-size:11px;color:var(--v-sage);">Default: password</span>
                 </div>
                 <div style="position:relative;display:flex;align-items:center;">
-                    <input id="passwordField" name="password" type="password" class="v-input" value="password" style="padding-right:92px;" required>
+                    <input id="passwordField" name="password" type="password" class="v-input" style="padding-right:92px;" required>
                     <button type="button" data-toggle-password="passwordField" style="position:absolute;right:14px;background:none;border:none;font-size:12px;font-weight:500;color:var(--v-text-sec);cursor:pointer;">Tampilkan</button>
                 </div>
             </div>
@@ -93,9 +92,10 @@
         </div>
     </form>
 
-    <div class="v-caption" style="text-align:center;">
+    <div class="v-login-footer" data-hover-name="Muhamad Nazriel Purkon" tabindex="0" aria-label="© 2026 MOBKRIP. Dibuat oleh Muhamad Nazriel Purkon.">
         © 2026 MOBKRIP • Monitoring Bimbingan Skripsi — Universitas Pendidikan Indonesia
     </div>
+
 </div>
 </body>
 </html>

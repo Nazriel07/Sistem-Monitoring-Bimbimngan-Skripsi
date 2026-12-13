@@ -1,48 +1,61 @@
 @extends('layouts.app', ['role' => 'admin'])
 
 @section('title', '10 - Admin (Staf Prodi): Kelola Data Master, Dosen & Mahasiswa — MOBKRIP')
-@section('breadcrumb', 'Admin (Staf Prodi)  /  Kelola Data Master: Dosen, Mahasiswa & SK')
+@section('breadcrumb', 'Admin (Staf Prodi) / Kelola Data Master')
 
 @section('content')
 <div class="v-page-header">
     <div>
-        <h1 class="v-h2">Kelola Data Master: Dosen &amp; Mahasiswa</h1>
-        <p class="v-sub" style="margin-top:4px;">Input data dosen baru maupun mahasiswa, edit atau hapus akun terdaftar, atur kuota, dan terbitkan SK resmi.</p>
-    </div>
-    <span class="v-chip v-chip-info">ADMIN STAF PRODI • DATABASE LIVE</span>
-</div>
-
-{{-- Ringkasan Master Data --}}
-<div class="v-grid-4">
-    <div class="v-card" style="padding:18px 20px;display:flex;flex-direction:column;gap:6px;">
-        <div style="font-size:11px;font-weight:600;letter-spacing:0.5px;color:var(--v-text-sec);">TOTAL DOSEN AKTIF</div>
-        <div class="v-h1" style="font-size:28px;">{{ $stats['dosen'] }}</div>
-        <div style="font-size:12px;color:var(--v-sage);font-weight:500;">Terdaftar sebagai Pembimbing</div>
-    </div>
-
-    <div class="v-card" style="padding:18px 20px;display:flex;flex-direction:column;gap:6px;">
-        <div style="font-size:11px;font-weight:600;letter-spacing:0.5px;color:var(--v-text-sec);">MAHASISWA TERDAFTAR</div>
-        <div class="v-h1" style="font-size:28px;">{{ $stats['mahasiswa'] }}</div>
-        <div class="font-mono" style="font-size:12px;color:var(--v-text-sec);">Data Master Aktif</div>
-    </div>
-
-    <div class="v-card" style="padding:18px 20px;display:flex;flex-direction:column;gap:6px;">
-        <div style="font-size:11px;font-weight:600;letter-spacing:0.5px;color:var(--v-text-sec);">KOORDINATOR &amp; KAPRODI</div>
-        <div class="v-h1" style="font-size:28px;">{{ $stats['koordinator_kaprodi'] }}</div>
-        <div style="font-size:12px;color:var(--v-text-sec);">Akses Verifikasi &amp; Overview</div>
-    </div>
-
-    <div class="v-card" style="padding:18px 20px;display:flex;flex-direction:column;gap:6px;">
-        <div style="font-size:11px;font-weight:600;letter-spacing:0.5px;color:var(--v-text-sec);">SK MENUNGGU TERBIT</div>
-        <div class="v-h1" style="font-size:28px;color:var(--status-warn-text);">{{ $stats['sk_pending'] }}</div>
-        <div style="font-size:12px;color:var(--status-warn-text);font-weight:500;">Belum bernomor SK resmi</div>
+        <h1 class="v-h2">
+            @if ($activeMasterView === 'dosen')
+                Input Data Dosen
+            @elseif ($activeMasterView === 'mahasiswa')
+                Input Data Mahasiswa
+            @elseif ($activeMasterView === 'koordinator')
+                Input Data Koordinator Skripsi
+            @else
+                Input Data Mahasiswa dan Dosen
+            @endif
+        </h1>
+        <p class="v-sub" style="margin-top:4px;">Kelola data akun sesuai menu yang dipilih. Penetapan pembimbing hanya dilakukan oleh Koordinator Skripsi.</p>
     </div>
 </div>
+
+@if (!$activeMasterView || in_array($activeMasterView, ['mahasiswa', 'dosen'], true))
+<div class="v-grid-2" style="margin-bottom:16px;">
+    @if (!$activeMasterView || $activeMasterView === 'mahasiswa')
+    <div class="v-card" style="padding:16px 18px;">
+        <div class="v-h4">Input Mahasiswa dari Excel</div>
+        <p class="v-sub" style="font-size:12px;margin:4px 0 10px;">Format: XLSX, XLS, atau CSV. Kolom: nim, nama_lengkap, email, no_whatsapp, password, angkatan, prodi, dosen_wali_nip.</p>
+        <form action="{{ route('admin.import', 'mahasiswa') }}" method="POST" enctype="multipart/form-data" style="display:flex;gap:8px;align-items:end;flex-wrap:wrap;">
+            @csrf
+            <input type="file" name="excel_file" accept=".xlsx,.xls,.csv" class="v-input" style="flex:1;min-width:220px;" required>
+            <a href="{{ route('admin.template', 'mahasiswa') }}" class="v-btn v-btn-secondary v-btn-sm">Unduh Template</a>
+            <button type="submit" class="v-btn v-btn-primary v-btn-sm">Impor Mahasiswa</button>
+        </form>
+    </div>
+    @endif
+    @if (!$activeMasterView || $activeMasterView === 'dosen')
+    <div class="v-card" style="padding:16px 18px;">
+        <div class="v-h4">Input Dosen Pembimbing dari Excel</div>
+        <p class="v-sub" style="font-size:12px;margin:4px 0 10px;">Format: XLSX, XLS, atau CSV. Kolom: nip, nama_lengkap, email, no_whatsapp, password, kuota_maksimal, keahlian, is_dosen_wali.</p>
+        <form action="{{ route('admin.import', 'dosen') }}" method="POST" enctype="multipart/form-data" style="display:flex;gap:8px;align-items:end;flex-wrap:wrap;">
+            @csrf
+            <input type="file" name="excel_file" accept=".xlsx,.xls,.csv" class="v-input" style="flex:1;min-width:220px;" required>
+            <a href="{{ route('admin.template', 'dosen') }}" class="v-btn v-btn-secondary v-btn-sm">Unduh Template</a>
+            <button type="submit" class="v-btn v-btn-primary v-btn-sm">Impor Dosen</button>
+        </form>
+    </div>
+    @endif
+</div>
+@endif
 
 {{-- Form Input / Edit Data Dosen & Mahasiswa (DB POST / PUT) --}}
 <form id="adminDbUserForm"
       action="{{ route('admin.master.store') }}"
+      enctype="multipart/form-data"
       data-store-url="{{ route('admin.master.store') }}"
+      data-active-master-view="{{ $activeMasterView }}"
       data-update-template="{{ route('admin.master.update', ['id' => '__ID__']) }}"
       method="POST"
       class="v-card-stripped">
@@ -50,23 +63,25 @@
     <input type="hidden" name="_method" id="adminFormMethod" value="POST">
 
     <div class="v-card-strip">
-        <span id="adminFormBannerTitle">INPUT DATA DOSEN / MAHASISWA BARU</span>
-        <span id="adminFormModeBadge" style="color:#94A3B8;font-size:11px;">MODE TAMBAH • SIMPAN KE MYSQL</span>
+        <span id="adminFormBannerTitle">
+            @if ($activeMasterView === 'mahasiswa')
+                INPUT DATA MAHASISWA BARU
+            @elseif ($activeMasterView === 'dosen')
+                INPUT DATA DOSEN BARU
+            @elseif ($activeMasterView === 'koordinator')
+                INPUT DATA KOORDINATOR SKRIPSI BARU
+            @else
+                INPUT DATA DOSEN / MAHASISWA BARU
+            @endif
+        </span>
     </div>
 
     <div class="v-card-body" style="display:flex;flex-direction:column;gap:16px;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
-            <div class="v-filter-row">
-                <span style="font-size:12px;font-weight:600;letter-spacing:0.5px;color:var(--v-text-sec);">TIPE INPUT:</span>
-                <button type="button" class="v-filter-chip active" data-admin-type="dosen">+ Input Data Dosen</button>
-                <button type="button" class="v-filter-chip" data-admin-type="mahasiswa">+ Input Data Mahasiswa</button>
-                <button type="button" class="v-filter-chip" data-admin-type="koordinator">+ Koordinator</button>
-                <button type="button" class="v-filter-chip" data-admin-type="kaprodi">+ Kaprodi</button>
-            </div>
             <button type="button" id="adminCancelEditBtn" class="v-btn v-btn-ghost v-btn-sm" style="display:none;">Batal Edit</button>
         </div>
 
-        <input type="hidden" name="role_type" id="newRole" value="{{ old('role_type', 'dosen') }}">
+        <input type="hidden" name="role_type" id="newRole" value="{{ old('role_type', $activeMasterView === 'mahasiswa' ? 'mahasiswa' : ($activeMasterView === 'koordinator' ? 'koordinator' : 'dosen')) }}">
 
         <div class="v-grid-2" style="gap:16px;">
             <div class="v-field">
@@ -90,10 +105,14 @@
                 <label class="v-label" for="newWa">No. WhatsApp Aktif</label>
                 <input id="newWa" name="no_whatsapp" type="text" class="v-input font-mono" placeholder="+62 812-xxxx-xxxx" value="{{ old('no_whatsapp') }}">
             </div>
+            <div class="v-field">
+                <label class="v-label" for="newPassword">Password Akun</label>
+                <input id="newPassword" name="password" type="password" class="v-input" placeholder="Kosongkan jika menggunakan NIM/NIP" value="{{ old('password') }}">
+            </div>
         </div>
 
         {{-- Field Khusus Dosen / Kaprodi --}}
-        <div id="adminDosenFields" class="v-grid-2" style="gap:16px;">
+        <div id="adminDosenFields" class="v-grid-2" style="gap:16px;{{ $activeMasterView === 'mahasiswa' || $activeMasterView === 'koordinator' ? 'display:none;' : '' }}">
             <div class="v-field">
                 <label class="v-label" for="newExpertise">Bidang Keahlian (Ketik bebas, pisahkan koma)</label>
                 <input id="newExpertise" name="keahlian" type="text" class="v-input" placeholder="Contoh: Computer Vision, Internet of Things, NLP" value="{{ old('keahlian') }}">
@@ -106,17 +125,10 @@
         </div>
 
         {{-- Field Khusus Mahasiswa --}}
-        <div id="adminMhsFields" class="v-grid-2" style="gap:16px;display:none;">
+        <div id="adminMhsFields" class="v-grid-2" style="gap:16px;{{ $activeMasterView === 'mahasiswa' ? '' : 'display:none;' }}">
             <div class="v-field">
-                <label class="v-label" for="newAngkatan">Angkatan &amp; Program Studi</label>
-                <div style="display:flex;gap:10px;">
-                    <select id="newAngkatan" name="angkatan" class="v-select font-mono" style="width:120px;">
-                        @foreach ([2025, 2024, 2023, 2022, 2021, 2020] as $th)
-                            <option value="{{ $th }}" {{ (string) old('angkatan', '2023') === (string) $th ? 'selected' : '' }}>{{ $th }}</option>
-                        @endforeach
-                    </select>
-                    <input id="newProdi" name="prodi" type="text" class="v-input" value="{{ old('prodi', 'Pendidikan Ilmu Komputer') }}">
-                </div>
+                <label class="v-label" for="newAngkatan">Angkatan</label>
+                <input id="newAngkatan" name="angkatan" type="number" min="2018" max="2030" class="v-input font-mono" value="{{ old('angkatan', date('Y')) }}">
             </div>
 
             <div class="v-field">
@@ -128,24 +140,37 @@
                     @endforeach
                 </select>
             </div>
+
+            <div class="v-field">
+                <label class="v-label" for="newProdi">Program Studi</label>
+                <input id="newProdi" name="prodi" type="text" class="v-input" value="{{ old('prodi', 'Pendidikan Ilmu Komputer') }}">
+            </div>
+
         </div>
 
         <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:4px;">
-            <span class="v-caption">Password default untuk akun baru adalah <span class="font-mono">password</span>.</span>
             <button type="submit" id="adminSubmitUserBtn" class="v-btn v-btn-primary">
-                + Simpan Data Dosen
+                @if ($activeMasterView === 'mahasiswa')
+                    Simpan Data Mahasiswa
+                @elseif ($activeMasterView === 'koordinator')
+                    Simpan Akun Koordinator
+                @else
+                    Simpan Data Dosen
+                @endif
             </button>
         </div>
     </div>
 </form>
 
 {{-- Filter Master Data --}}
-<div class="v-filter-row">
-    <button type="button" class="v-filter-chip active" data-master-filter="all">SEMUA AKUN ({{ $users->count() }})</button>
-    <button type="button" class="v-filter-chip" data-master-filter="dosen">DOSEN ({{ $stats['dosen'] }})</button>
-    <button type="button" class="v-filter-chip" data-master-filter="mahasiswa">MAHASISWA ({{ $stats['mahasiswa'] }})</button>
-    <button type="button" class="v-filter-chip" data-master-filter="koordinator">KOORDINATOR &amp; ADMIN</button>
-</div>
+@if (!$activeMasterView)
+    <div class="v-filter-row">
+        <button type="button" class="v-filter-chip active" data-master-filter="all">Semua Akun ({{ $users->count() }})</button>
+        <button type="button" class="v-filter-chip" data-master-filter="dosen">Dosen ({{ $stats['dosen'] }})</button>
+        <button type="button" class="v-filter-chip" data-master-filter="mahasiswa">Mahasiswa ({{ $stats['mahasiswa'] }})</button>
+        <button type="button" class="v-filter-chip" data-master-filter="koordinator">Koordinator &amp; Admin</button>
+    </div>
+@endif
 
 {{-- Tabel Data Master Pengguna (Real DB Edit & Delete) --}}
 <div class="v-table-card">
@@ -187,6 +212,11 @@
                                 {{ $keahlianCsv ?: 'Belum ada tag keahlian' }}
                             @elseif ($u->mahasiswa)
                                 {{ $u->mahasiswa->prodi }} • Wali: {{ $u->mahasiswa->dosenWali?->fullName() ?? '—' }}
+                                @if ($u->mahasiswa->dokumen_mahasiswa)
+                                    <div style="margin-top:4px;">
+                                        <a href="{{ asset('storage/' . $u->mahasiswa->dokumen_mahasiswa) }}" target="_blank" style="color:var(--status-info-text);font-weight:600;">Lihat Dokumen PDF</a>
+                                    </div>
+                                @endif
                             @else
                                 Staf Prodi • Manajemen Master Data &amp; SK
                             @endif
@@ -236,48 +266,4 @@
     </div>
 </div>
 
-{{-- Tabel Penerbitan SK Pembimbing oleh Admin (Flowchart g6) --}}
-<div class="v-table-card">
-    <div style="background:var(--v-subtle);border-bottom:1px solid var(--v-border);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;">
-        <h2 class="v-h4">Daftar Penetapan Pembimbing &amp; Penerbitan SK Resmi</h2>
-        <span class="v-caption">Admin menerbitkan SK setelah pembimbing ditetapkan Koordinator</span>
-    </div>
-    <div class="v-table-wrap">
-        <table class="v-table">
-            <thead>
-                <tr>
-                    <th>Mahasiswa &amp; Judul</th>
-                    <th style="width:240px;">Pembimbing 1 &amp; 2</th>
-                    <th style="width:170px;">Nomor SK</th>
-                    <th style="width:160px;">Aksi SK</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach ($skReadyList as $sk)
-                    <tr>
-                        <td>
-                            <div style="font-weight:600;">{{ $sk->mahasiswa->nama_mahasiswa }} (<span class="font-mono">{{ $sk->mahasiswa->nim }}</span>)</div>
-                            <div style="font-size:13px;color:var(--v-text-sec);margin-top:2px;">{{ $sk->judul_final }}</div>
-                        </td>
-                        <td style="font-size:13px;">
-                            <div>P1: {{ $sk->pembimbing1?->fullName() ?? '—' }}</div>
-                            <div style="color:var(--v-text-sec);">P2: {{ $sk->pembimbing2?->fullName() ?? '—' }}</div>
-                        </td>
-                        <td class="font-mono" style="font-size:12px;">
-                            {{ $sk->nomor_sk ?: 'Belum Terbit' }}
-                        </td>
-                        <td>
-                            <form action="{{ route('admin.sk.issue', $sk->id) }}" method="POST">
-                                @csrf
-                                <button type="submit" class="v-btn v-btn-sage-outline v-btn-sm">
-                                    {{ $sk->nomor_sk ? 'Terbitkan Ulang SK' : 'Terbitkan SK' }}
-                                </button>
-                            </form>
-                        </td>
-                    </tr>
-                @endforeach
-            </tbody>
-        </table>
-    </div>
-</div>
 @endsection

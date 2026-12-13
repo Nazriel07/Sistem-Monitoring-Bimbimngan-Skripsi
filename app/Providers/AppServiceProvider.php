@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\NotifikasiPengingat;
 use App\Models\SkripsiBimbingan;
+use App\Models\Dosen;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\View;
@@ -58,7 +59,12 @@ class AppServiceProvider extends ServiceProvider
                     ->values();
             }
 
-            $view->with(compact('topNotifications', 'topDeadlineReminders', 'topInactiveStudents', 'dosenStudents'));
+            $dosenWaliList = Dosen::with('user')
+                ->where('is_dosen_wali', true)
+                ->orderBy('nama_dosen')
+                ->get();
+
+            $view->with(compact('topNotifications', 'topDeadlineReminders', 'topInactiveStudents', 'dosenStudents', 'dosenWaliList'));
         });
     }
 }

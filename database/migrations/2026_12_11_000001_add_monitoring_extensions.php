@@ -24,6 +24,9 @@ return new class extends Migration
                 if (!Schema::hasColumn('mahasiswa', 'prodi')) {
                     $table->string('prodi', 120)->default('Pendidikan Ilmu Komputer')->after('angkatan');
                 }
+                if (!Schema::hasColumn('mahasiswa', 'dokumen_mahasiswa')) {
+                    $table->string('dokumen_mahasiswa', 255)->nullable()->after('dosen_wali_id');
+                }
             });
         }
 

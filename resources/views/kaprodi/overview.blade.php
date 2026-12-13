@@ -6,10 +6,9 @@
 @section('content')
 <div class="v-page-header">
     <div>
-        <h1 class="v-h2">Overview Progres Angkatan &amp; Perwalian</h1>
-        <p class="v-sub" style="margin-top:4px;">Pantau rekap status bimbingan seluruh angkatan dan mahasiswa perwalian secara read-only.</p>
+        <h1 class="v-h2">{{ $isKaprodi ? 'Overview Progres Seluruh Mahasiswa' : 'Overview Progres Mahasiswa Perwalian' }}</h1>
+        <p class="v-sub" style="margin-top:4px;">{{ $isKaprodi ? 'Pantau rekap status bimbingan seluruh mahasiswa secara read-only.' : 'Pantau rekap status bimbingan mahasiswa yang menjadi perwalian Anda secara read-only.' }}</p>
     </div>
-    <span class="v-chip v-chip-neutral">MODE READ-ONLY (PEMANTAUAN)</span>
 </div>
 
 <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;">
@@ -21,10 +20,6 @@
         @endforeach
     </div>
 
-    <button type="button" id="filterWaliToggle" class="v-check-chip" data-checkbox-toggle style="border-color:var(--v-navy);">
-        <span class="v-checkbox-box"></span>
-        <span>Tampilkan Hanya Mahasiswa Perwalian Saya ({{ $perwalianCount }})</span>
-    </button>
 </div>
 
 {{-- 4 KPI Cards (padding: 24px, Plus Jakarta Sans 32px Bold) --}}

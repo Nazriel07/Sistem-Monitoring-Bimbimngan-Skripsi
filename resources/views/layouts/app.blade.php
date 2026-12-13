@@ -36,7 +36,8 @@
             'chip' => 'KOORDINATOR SKRIPSI',
             'chip_class' => 'v-chip-neutral',
             'items' => [
-                ['label' => 'Ploting & Beban Kerja', 'route' => 'koordinator.penetapan', 'icon' => 'grid'],
+                ['label' => 'Ploting & Kuota', 'route' => 'koordinator.penetapan', 'icon' => 'grid'],
+                ['label' => 'Dosen Pembimbing', 'route' => 'koordinator.dosen', 'icon' => 'grid'],
             ],
         ],
         'kaprodi' => [
@@ -47,18 +48,28 @@
             ],
         ],
         'admin' => [
-            'chip' => 'ADMIN (STAF PRODI)',
+            'chip' => 'PORTAL ADMIN',
             'chip_class' => 'v-chip-info',
             'items' => [
                 ['label' => 'Data Master & Akun', 'route' => 'admin.master', 'icon' => 'grid'],
             ],
         ],
     ];
+    if ($activeRole === 'admin') {
+        $portalMeta['admin']['items'] = [
+            ['label' => 'Input Data Mahasiswa & Dosen', 'route' => 'admin.master', 'icon' => 'grid', 'params' => []],
+            ['label' => 'Dosen', 'route' => 'admin.master', 'icon' => 'grid', 'params' => ['view' => 'dosen']],
+            ['label' => 'Mahasiswa', 'route' => 'admin.master', 'icon' => 'grid', 'params' => ['view' => 'mahasiswa']],
+            ['label' => 'Koordinator Skripsi', 'route' => 'admin.master', 'icon' => 'grid', 'params' => ['view' => 'koordinator']],
+        ];
+    }
     $meta = $portalMeta[$activeRole] ?? $portalMeta['mahasiswa'];
     $userInitials = $authUser ? $authUser->initials() : 'SU';
     $userName = $authUser?->nama_lengkap ?? 'Pengguna UPI';
     $userCode = $authUser?->nomor_induk ?? '-';
+    $userPhoto = $authUser?->foto_profil ? asset('storage/' . $authUser->foto_profil) : null;
     $hasAlertDot = ($topDeadlineReminders ?? collect())->isNotEmpty() || ($topInactiveStudents ?? collect())->isNotEmpty();
+    $hasAlertDot = $hasAlertDot || ($topNotifications ?? collect())->isNotEmpty();
 @endphp
 
 <div id="sidebarBackdrop" class="v-sidebar-backdrop"></div>
@@ -83,8 +94,16 @@
 
             <nav class="v-nav-list">
                 @foreach ($meta['items'] as $item)
-                    @php $isActive = request()->routeIs($item['route']); @endphp
-                    <a href="{{ route($item['route']) }}" class="v-nav-item {{ $isActive ? 'active' : '' }}">
+                    @php
+                        $itemParams = $item['params'] ?? [];
+                        $isActive = request()->routeIs($item['route']);
+                        if ($activeRole === 'admin') {
+                            $isActive = empty($itemParams)
+                                ? request()->query('view') === null
+                                : request()->query('view') === ($itemParams['view'] ?? null);
+                        }
+                    @endphp
+                    <a href="{{ route($item['route'], $itemParams) }}" class="v-nav-item {{ $isActive ? 'active' : '' }}">
                         @if ($item['icon'] === 'grid')
                             <svg viewBox="0 0 14 14" fill="currentColor"><path d="M0 0H6V6H0V0ZM8 0H14V6H8V0ZM0 8H6V14H0V8ZM8 8H14V14H8V8Z"/></svg>
                         @elseif ($item['icon'] === 'cal')
@@ -98,7 +117,37 @@
                     </a>
                 @endforeach
 
+                @if (in_array($activeRole, ['kaprodi', 'dosen'], true) && ($dosenWaliList ?? collect())->isNotEmpty())
+                    @php
+                        $visibleDosenWali = $activeRole === 'kaprodi'
+                            ? $dosenWaliList
+                            : ($authUser?->dosen?->is_dosen_wali
+                                ? $dosenWaliList->where('id', $authUser->dosen->id)
+                                : collect());
+                    @endphp
+                    @if ($visibleDosenWali->isNotEmpty())
+                        <div class="v-nav-divider"></div>
+                        <div style="font-size:11px;font-weight:600;letter-spacing:0.5px;color:var(--v-text-sec);padding:4px 12px;">DOSEN WALI</div>
+                        @foreach ($visibleDosenWali as $wali)
+                            @php
+                                $waliUrl = $activeRole === 'dosen'
+                                    ? route('dosen.perwalian')
+                                    : route('kaprodi.overview', ['wali' => $wali->id]);
+                                $waliActive = $activeRole === 'dosen'
+                                    ? request()->routeIs('dosen.perwalian')
+                                    : request()->routeIs('kaprodi.overview') && (int) request()->query('wali') === (int) $wali->id;
+                            @endphp
+                            <a href="{{ $waliUrl }}" class="v-nav-item {{ $waliActive ? 'active' : '' }}" style="height:auto;min-height:38px;padding:7px 12px;">
+                                <svg viewBox="0 0 14 14" fill="currentColor"><path d="M7 7C9.21 7 11 5.21 11 3.5C11 1.79 9.21 0 7 0C4.79 0 3 1.79 3 3.5C3 5.21 4.79 7 7 9C3.67 9 0 10.67 0 13V14H14V13C14 10.67 10.33 9 7 9Z"/></svg>
+                                <span style="font-size:12px;">{{ $wali->fullName() }}</span>
+                            </a>
+                        @endforeach
+                    @endif
+                @endif
+
                 @if ($activeRole === 'dosen' && ($dosenStudents ?? collect())->isNotEmpty())
+                    <div class="v-nav-divider"></div>
+                    <div style="font-size:11px;font-weight:600;letter-spacing:0.5px;color:var(--v-text-sec);padding:4px 12px;">DOSEN PEMBIMBING</div>
                     <div style="position:relative;">
                         <button type="button" class="v-nav-item" data-student-menu-toggle aria-expanded="false" style="width:100%;border:0;background:none;text-align:left;cursor:pointer;">
                             <svg viewBox="0 0 14 14" fill="currentColor"><path d="M7 7C9.21 7 11 5.21 11 3.5C11 1.79 9.21 0 7 0C4.79 0 3 1.79 3 3.5C3 5.21 4.79 7 7 7ZM7 9C3.67 9 0 10.67 0 13V14H14V13C14 10.67 10.33 9 7 9Z"/></svg>
@@ -146,7 +195,11 @@
         </div>
 
         <div class="v-sidebar-user">
-            <div class="v-avatar v-av-36">{{ $userInitials }}</div>
+            @if ($userPhoto)
+                <img src="{{ $userPhoto }}" alt="Foto {{ $userName }}" class="v-avatar v-av-36" style="object-fit:cover;">
+            @else
+                <div class="v-avatar v-av-36">{{ $userInitials }}</div>
+            @endif
             <div style="min-width:0;">
                 <div style="font-size:13px;font-weight:600;color:var(--v-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ $userName }}</div>
                 <div class="font-mono" style="font-size:11px;color:var(--v-text-sec);">{{ $userCode }}</div>
@@ -162,7 +215,6 @@
                         <path d="M1 1H17M1 7H17M1 13H17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
                     </svg>
                 </button>
-                <div class="v-breadcrumb">@yield('breadcrumb', 'MOBKRIP')</div>
             </div>
 
             <div class="v-topbar-actions">
@@ -178,33 +230,25 @@
 
                     <div id="notifDropdown" class="v-notif-dropdown">
                         <div class="v-h4">Notifikasi Monitoring</div>
-                        @forelse ($topDeadlineReminders ?? [] as $rem)
-                            <div style="background:var(--status-warn-bg);border:1px solid var(--status-warn-border);border-radius:8px;padding:10px 12px;">
-                                <div style="font-size:11px;font-weight:700;letter-spacing:0.5px;color:var(--status-warn-text);">
-                                    {{ $rem->kategori_pengingat === 'hari_h_revisi' ? 'TENGGAT HARI H' : 'PENGINGAT H-1 REVISI' }}
-                                </div>
-                                <div style="font-size:12px;color:var(--v-text);margin-top:2px;">
-                                    {{ $rem->nama_mahasiswa }} — {{ $rem->tahap_terkait }} (<span class="font-mono">{{ \Carbon\Carbon::parse($rem->tenggat_revisi)->format('d/m/Y') }}</span>)
-                                </div>
+                        @forelse ($topNotifications ?? [] as $notif)
+                            @php
+                                $notifStyle = match ($notif->jenis_pengingat) {
+                                    'jadwal_bimbingan' => ['var(--status-info-bg)', 'var(--status-info-border)', 'var(--status-info-text)', 'BOOKING BIMBINGAN'],
+                                    'verifikasi_judul' => [$notif->judul === 'Pengajuan Judul Perlu Perbaikan' ? 'var(--status-crit-bg)' : 'var(--status-acc-bg)', $notif->judul === 'Pengajuan Judul Perlu Perbaikan' ? 'var(--status-crit-border)' : 'var(--status-acc-border)', $notif->judul === 'Pengajuan Judul Perlu Perbaikan' ? 'var(--status-crit-text)' : 'var(--status-acc-text)', 'VERIFIKASI JUDUL'],
+                                    'h_min_1_revisi', 'hari_h_revisi', 'terlambat' => ['var(--status-warn-bg)', 'var(--status-warn-border)', 'var(--status-warn-text)', 'REVISI BIMBINGAN'],
+                                    default => ['var(--v-subtle)', 'var(--v-border)', 'var(--v-text-sec)', 'NOTIFIKASI'],
+                                };
+                            @endphp
+                            <div style="background:{{ $notifStyle[0] }};border:1px solid {{ $notifStyle[1] }};border-radius:8px;padding:10px 12px;">
+                                <div style="font-size:11px;font-weight:700;letter-spacing:0.5px;color:{{ $notifStyle[2] }};">{{ $notifStyle[3] }}</div>
+                                <div style="font-size:12px;font-weight:600;color:var(--v-text);margin-top:2px;">{{ $notif->judul }}</div>
+                                <div style="font-size:12px;color:var(--v-text-sec);margin-top:2px;">{{ $notif->pesan }}</div>
                             </div>
                         @empty
-                        @endforelse
-
-                        @forelse ($topInactiveStudents ?? [] as $pasif)
-                            <div style="background:var(--status-crit-bg);border:1px solid var(--status-crit-border);border-radius:8px;padding:10px 12px;">
-                                <div style="font-size:11px;font-weight:700;letter-spacing:0.5px;color:var(--status-crit-text);">PASIF &gt; 1 BULAN</div>
-                                <div style="font-size:12px;color:var(--v-text);margin-top:2px;">
-                                    {{ $pasif->nama_mahasiswa }} (<span class="font-mono">{{ $pasif->nim }}</span>) tidak aktif {{ $pasif->hari_tidak_aktif }} hari.
-                                </div>
-                            </div>
-                        @empty
-                        @endforelse
-
-                        @if (($topDeadlineReminders ?? collect())->isEmpty() && ($topInactiveStudents ?? collect())->isEmpty())
                             <div class="v-subbox" style="font-size:12px;color:var(--v-text-sec);">
-                                Tidak ada pengingat tenggat atau mahasiswa pasif saat ini.
+                                Tidak ada notifikasi baru.
                             </div>
-                        @endif
+                        @endforelse
                     </div>
                 </div>
 
@@ -213,7 +257,11 @@
                 </button>
 
                 <div class="v-user-pill">
-                    <span class="v-avatar v-av-24" style="background:var(--v-sage);">{{ substr($userInitials, 0, 1) }}</span>
+                    @if ($userPhoto)
+                        <img src="{{ $userPhoto }}" alt="Foto {{ $userName }}" class="v-avatar v-av-24" style="object-fit:cover;">
+                    @else
+                        <span class="v-avatar v-av-24" style="background:var(--v-sage);">{{ substr($userInitials, 0, 1) }}</span>
+                    @endif
                     <span class="v-user-pill-name">{{ $userName }}</span>
                 </div>
             </div>

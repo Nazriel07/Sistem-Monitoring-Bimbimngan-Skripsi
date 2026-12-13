@@ -13,13 +13,34 @@ class KaprodiController extends Controller
     public function overview(Request $request)
     {
         $user = Auth::user();
-        $dosenWali = $user?->dosen ?: Dosen::where('is_kaprodi', true)->first() ?: Dosen::first();
+        $dosen = $user?->dosen;
+        abort_unless(
+            $dosen && ($dosen->is_kaprodi || $dosen->is_dosen_wali),
+            403,
+            'Hanya Kaprodi atau Dosen Wali yang dapat melihat overview progres.'
+        );
+
+        $isKaprodi = (bool) $dosen->is_kaprodi;
+        $dosenWali = $dosen;
+        $selectedWaliId = $request->integer('wali');
+        if ($isKaprodi && $selectedWaliId) {
+            $selectedWali = Dosen::with('user')
+                ->where('is_dosen_wali', true)
+                ->find($selectedWaliId);
+            if ($selectedWali) {
+                $dosenWali = $selectedWali;
+            }
+        }
 
         $rows = Mahasiswa::with([
             'dosenWali.user',
             'skripsiAktif.pembimbing1.user',
             'skripsiAktif.pembimbing2.user',
         ])
+            ->when(!$isKaprodi || $selectedWaliId, fn ($q) => $q->where(
+                'dosen_wali_id',
+                !$isKaprodi ? $dosen->id : $dosenWali->id
+            ))
             ->orderBy('angkatan')
             ->orderBy('nama_mahasiswa')
             ->get();
@@ -79,6 +100,6 @@ class KaprodiController extends Controller
 
         $perwalianCount = $dosenWali ? $mapped->where('dosen_wali_id', $dosenWali->id)->count() : 0;
 
-        return view('kaprodi.overview', compact('mapped', 'stats', 'dosenWali', 'perwalianCount'));
+        return view('kaprodi.overview', compact('mapped', 'stats', 'dosenWali', 'perwalianCount', 'isKaprodi'));
     }
 }

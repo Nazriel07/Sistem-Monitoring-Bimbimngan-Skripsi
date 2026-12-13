@@ -176,6 +176,14 @@ class DosenController extends Controller
         return view('dosen.dashboard', compact('dosen', 'rows', 'counts', 'deadlineAlerts', 'inactiveAlerts'));
     }
 
+    public function jadwal()
+    {
+        $dosen = $this->currentDosen();
+        $jadwalRutin = $dosen->jadwalKetersediaan->keyBy('hari');
+
+        return view('dosen.jadwal', compact('dosen', 'jadwalRutin'));
+    }
+
     public function detail(?string $nim = null)
     {
         $dosen = $this->currentDosen();
@@ -191,7 +199,11 @@ class DosenController extends Controller
                 $sub->where('pembimbing_1_id', $dosen->id)->orWhere('pembimbing_2_id', $dosen->id);
             }))
             ->latest('id')
-            ->firstOrFail();
+            ->first();
+
+        if (!$skripsi) {
+            return view('dosen.detail-kosong', compact('dosen', 'nim'));
+        }
 
         $latestProgres = ProgresSkripsi::where('skripsi_id', $skripsi->id)
             ->latest('tanggal_lapor')

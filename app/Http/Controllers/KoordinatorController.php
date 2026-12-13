@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\BebanBimbinganTahunan;
 use App\Models\Dosen;
 use App\Models\NotifikasiPengingat;
 use App\Models\PengajuanJudul;
@@ -90,6 +91,29 @@ class KoordinatorController extends Controller
             ->get();
 
         return view('koordinator.dosen-detail', compact('dosen', 'skripsiList'));
+    }
+
+    public function updateKuota(Request $request, int $dosenId): RedirectResponse
+    {
+        $this->ensureKoordinator();
+
+        $data = $request->validate([
+            'kuota_maksimal' => ['required', 'integer', 'min:1', 'max:40'],
+        ]);
+
+        $dosen = Dosen::findOrFail($dosenId);
+        $kuota = (int) $data['kuota_maksimal'];
+
+        DB::transaction(function () use ($dosen, $kuota) {
+            $dosen->update(['kuota_bimbingan_default' => $kuota]);
+            BebanBimbinganTahunan::updateOrCreate(
+                ['dosen_id' => $dosen->id, 'tahun_akademik' => '2026/2027'],
+                ['kuota_maksimal' => $kuota, 'sisa_angkatan_lama' => 0]
+            );
+        });
+
+        return redirect()->route('koordinator.penetapan')
+            ->with('success', "Kuota bimbingan {$dosen->fullName()} diperbarui menjadi {$kuota}.");
     }
 
     public function approve(Request $request, int $id): RedirectResponse

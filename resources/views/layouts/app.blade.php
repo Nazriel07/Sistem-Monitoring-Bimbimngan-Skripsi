@@ -29,7 +29,8 @@
             'chip_class' => 'v-chip-acc',
             'items' => [
                 ['label' => 'Dashboard Bimbingan', 'route' => 'dosen.dashboard', 'icon' => 'grid'],
-                ['label' => 'Detail & Atur Jadwal', 'route' => 'dosen.detail', 'icon' => 'doc'],
+                ['label' => 'Detail Bimbingan', 'route' => 'dosen.detail', 'icon' => 'doc'],
+                ['label' => 'Atur Jadwal', 'route' => 'dosen.jadwal', 'icon' => 'cal'],
             ],
         ],
         'koordinator' => [

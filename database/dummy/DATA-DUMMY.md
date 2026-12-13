@@ -45,17 +45,17 @@ Pilihannya: `Kaprodi`, `Dosen Pembimbing`, `Dosen Wali` — jadi bisa dua peran 
 
 | NIP | Nama | Email | WA | Password | Kuota | Keahlian | Role Dosen |
 |---|---|---|---|---|---|---|---|
-| `199911012024011001` | Dr. Andi Pratama, M.Kom. | andi.pratama@dummy.upi.edu | 081310000001 | `password` | 12 | Rekayasa Perangkat Lunak, Machine Learning | Pembimbing + Wali |
-| `199912022024011002` | Siti Nurhaliza, S.Kom., M.T. | siti.nurhaliza@dummy.upi.edu | 081310000002 | `password` | 10 | Sistem Informasi, Basis Data | Pembimbing + Wali |
-| `199913032024011003` | Dr. Rizky Ramadhan, M.Kom. | rizky.ramadhan@dummy.upi.edu | 081310000003 | `password` | 8 | Computer Vision, AI / Data Science | Pembimbing + Wali |
-| `199914042024011004` | Maya Sari, S.Pd., M.Kom. | maya.sari@dummy.upi.edu | 081310000004 | `password` | 14 | Multimedia Pembelajaran, Game Edukasi | Pembimbing + Wali |
-| `199915052024011005` | Dr. Fajar Nugroho, M.Kom. | fajar.nugroho@dummy.upi.edu | 081310000005 | `password` | 10 | Jaringan Komputer, Keamanan Informasi | Pembimbing |
-| `199916062024011006` | Lala Aprilia, S.Kom., M.T. | lala.aprilia@dummy.upi.edu | 081310000006 | `password` | 12 | Data Mining, Sistem Informasi | Pembimbing + Wali |
-| `199917072024011007` | Dr. Gita Puspita, M.Pd. | gita.puspita@dummy.upi.edu | 081310000007 | `password` | 8 | Pendidikan Informatika, Media Pembelajaran | Pembimbing |
-| `199918082024011008` | Hendra Wijaya, S.Kom., M.Kom. | hendra.wijaya@dummy.upi.edu | 081310000008 | `password` | 12 | Web Development, Mobile Development | Pembimbing + Wali |
-| `199919092024011009` | Nurul Hidayah, S.Pd., M.Kom. | nurul.hidayah@dummy.upi.edu | 081310000009 | `password` | 10 | Game Edukasi, Multimedia Pembelajaran | Pembimbing + Wali |
-| `199920102024011010` | Dr. Irfan Maulana, M.Kom. | irfan.maulana@dummy.upi.edu | 081310000010 | `password` | 8 | AI / Data Science, NLP | Pembimbing |
-| `199921112024011011` | Dewi Anggraini, S.Kom., M.T. | dewi.anggraini@dummy.upi.edu | 081310000011 | `password` | 14 | Basis Data, Sistem Informasi | Pembimbing + Wali |
+| `199911012024011001` | Dr. Andi Pratama, M.Kom. | andi.pratama@dummy.upi.edu | 081310000001 | `password` | 12 | Rekayasa Perangkat Lunak, Machine Learning | Dosen Pembimbing + Dosen Wali |
+| `199912022024011002` | Siti Nurhaliza, S.Kom., M.T. | siti.nurhaliza@dummy.upi.edu | 081310000002 | `password` | 10 | Sistem Informasi, Basis Data | Dosen Pembimbing + Dosen Wali |
+| `199913032024011003` | Dr. Rizky Ramadhan, M.Kom. | rizky.ramadhan@dummy.upi.edu | 081310000003 | `password` | 8 | Computer Vision, AI / Data Science | Dosen Pembimbing + Dosen Wali |
+| `199914042024011004` | Maya Sari, S.Pd., M.Kom. | maya.sari@dummy.upi.edu | 081310000004 | `password` | 14 | Multimedia Pembelajaran, Game Edukasi | Dosen Pembimbing + Dosen Wali |
+| `199915052024011005` | Dr. Fajar Nugroho, M.Kom. | fajar.nugroho@dummy.upi.edu | 081310000005 | `password` | 10 | Jaringan Komputer, Keamanan Informasi | Dosen Pembimbing |
+| `199916062024011006` | Lala Aprilia, S.Kom., M.T. | lala.aprilia@dummy.upi.edu | 081310000006 | `password` | 12 | Data Mining, Sistem Informasi | Dosen Pembimbing + Dosen Wali |
+| `199917072024011007` | Dr. Gita Puspita, M.Pd. | gita.puspita@dummy.upi.edu | 081310000007 | `password` | 8 | Pendidikan Informatika, Media Pembelajaran | Dosen Pembimbing |
+| `199918082024011008` | Hendra Wijaya, S.Kom., M.Kom. | hendra.wijaya@dummy.upi.edu | 081310000008 | `password` | 12 | Web Development, Mobile Development | Dosen Pembimbing + Dosen Wali |
+| `199919092024011009` | Nurul Hidayah, S.Pd., M.Kom. | nurul.hidayah@dummy.upi.edu | 081310000009 | `password` | 10 | Game Edukasi, Multimedia Pembelajaran | Dosen Pembimbing + Dosen Wali |
+| `199920102024011010` | Dr. Irfan Maulana, M.Kom. | irfan.maulana@dummy.upi.edu | 081310000010 | `password` | 8 | AI / Data Science, NLP | Dosen Pembimbing |
+| `199921112024011011` | Dewi Anggraini, S.Kom., M.T. | dewi.anggraini@dummy.upi.edu | 081310000011 | `password` | 14 | Basis Data, Sistem Informasi | Dosen Pembimbing + Dosen Wali |
 
 > Dosen yang ber-role **Wali** akan muncul di dropdown Dosen Wali & halaman `/dosen/perwalian`.
 > Dosen yang hanya **Pembimbing** tetap bisa jadi dospem.
@@ -64,12 +64,34 @@ Pilihannya: `Kaprodi`, `Dosen Pembimbing`, `Dosen Wali` — jadi bisa dua peran 
 
 ## 3. Kaprodi (dosen ke-12) & Koordinator (input manual)
 
-| Role Dosen / Role Type | NIP | Nama | Email | WA | Password | Kuota | Keahlian |
+### 3a. Kaprodi
+
+| Role Dosen | NIP | Nama | Email | WA | Password | Kuota | Keahlian |
 |---|---|---|---|---|---|---|---|
 | Role Pertama: `Kaprodi`, Role Kedua: `Dosen Pembimbing` | `197912312005011002` | Prof. Dr. H. Slamet Riyadi, M.Pd. | slamet.riyadi@dummy.upi.edu | 081310000012 | `password` | 6 | Pendidikan Informatika |
-| Tab **Koordinator** | `199515052018011001` | Dwi Handayani, S.Kom., M.Kom. | dwi.handayani@dummy.upi.edu | 081310000020 | `password` | — | — |
 
 Jadi total dosen = 11 dari CSV + 1 Kaprodi = **12**.
+
+### 3b. Koordinator Skripsi (3 akun — input manual)
+
+Tidak ada file import untuk Koordinator, jadi input satu per satu lewat form.
+
+| No | NIP | Nama Lengkap | Email | No. WA | Password |
+|---|---|---|---|---|---|
+| 1 | `199515052018011001` | Dwi Handayani, S.Kom., M.Kom. | dwi.handayani@dummy.upi.edu | 081310000020 | `password` |
+| 2 | `199516062018011002` | Andri Wibowo, S.Kom., M.Kom. | andri.wibowo@dummy.upi.edu | 081310000021 | `password` |
+| 3 | `199517072018011003` | Ratna Dewi, S.Pd., M.Pd. | ratna.dewi@dummy.upi.edu | 081310000022 | `password` |
+
+**Cara input:**
+1. Login admin → `/admin/master`
+2. Klik tab **Koordinator** (di halaman utama Input Data Mahasiswa & Dosen)
+3. Isi **NIP Pegawai**, **Nama Lengkap**, **Email**, **No. WhatsApp**, **Password** sesuai tabel
+4. Klik **Simpan Akun**
+5. Role tersimpan sebagai `koordinator_skripsi`
+
+**Cara login koordinator:** di `/login`, isi field "NIM / NIP" dengan NIP di atas + password `password`, atau klik tombol demo **Portal Koordinator**. Setelah masuk, halaman yang dibuka `/koordinator/penetapan`.
+
+> Minimal input 1 koordinator supaya alur pengajuan judul → ACC → skripsi aktif bisa jalan.
 
 ---
 
@@ -235,6 +257,7 @@ Import dosen dulu, baru mahasiswa. Kaprodi input manual lewat tab **Input Data D
 - [ ] Admin login `adminmobkrip@upi.edu.id` / `adminmobkrip2026`.
 - [ ] Import `dosen_dummy.xlsx` (11 dosen) → cek 11 baris dosen; lalu `mahasiswa_dummy.xlsx` (10 mahasiswa).
 - [ ] Input Kaprodi manual: tab Dosen → Role Pertama `Kaprodi`, Role Kedua `Dosen Pembimbing` → total dosen 12.
+- [ ] Input Koordinator manual (minimal 1 dari 3 akun di bagian 3b): tab Koordinator → isi NIP/nama/email/WA/password → Simpan.
 - [ ] Tab pilihan input hanya muncul di `/admin/master` (halaman utama), tidak di `?view=dosen|mahasiswa|koordinator`.
 - [ ] Role Dosen (dua dropdown) hanya ada di form Dosen, tidak di Mahasiswa/Koordinator/Kaprodi.
 - [ ] Edit dosen → dua dropdown terisi sesuai role lama; simpan → perubahan role tampil.

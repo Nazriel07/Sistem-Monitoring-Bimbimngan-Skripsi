@@ -50,6 +50,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/dashboard', [DosenController::class, 'dashboard'])->name('dashboard');
         Route::get('/perwalian', [DosenController::class, 'perwalian'])->name('perwalian');
         Route::get('/detail/{nim?}', [DosenController::class, 'detail'])->name('detail');
+        Route::get('/jadwal', [DosenController::class, 'jadwal'])->name('jadwal');
         Route::post('/detail/{nim}/revisi', [DosenController::class, 'storeRevisi'])->name('revisi.store');
         Route::post('/jadwal', [DosenController::class, 'storeJadwal'])->name('jadwal.store');
     });
@@ -60,6 +61,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/dosen-pembimbing/{id}', [KoordinatorController::class, 'dosenDetail'])->name('dosen.detail');
         Route::post('/penetapan/{id}/approve', [KoordinatorController::class, 'approve'])->name('penetapan.approve');
         Route::post('/penetapan/{id}/revisi', [KoordinatorController::class, 'requestRevision'])->name('penetapan.revisi');
+        Route::post('/kuota/{dosenId}', [KoordinatorController::class, 'updateKuota'])->name('kuota.update');
     });
 
     Route::prefix('kaprodi')->name('kaprodi.')->group(function () {

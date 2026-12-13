@@ -41,6 +41,11 @@
                 <div class="font-mono" style="font-size:11px;color:{{ $isIdeal ? 'var(--v-sage)' : 'var(--v-text-sec)' }};">
                     Kuota tersedia: {{ max(0, $kuotaMax - $aktif) }} {{ $isIdeal ? '(Ideal)' : '' }}
                 </div>
+                <form action="{{ route('koordinator.kuota.update', $bd->dosen_id) }}" method="POST" style="display:flex;align-items:center;gap:6px;margin-top:2px;">
+                    @csrf
+                    <input type="number" name="kuota_maksimal" min="1" max="40" value="{{ $kuotaMax }}" class="v-input font-mono" style="height:28px;width:66px;font-size:12px;padding:0 6px;" aria-label="Kuota {{ $bd->nama_dosen }}">
+                    <button type="submit" class="v-btn v-btn-secondary v-btn-sm" style="height:28px;font-size:11px;padding:0 10px;">Simpan Kuota</button>
+                </form>
             </div>
         @endforeach
     </div>

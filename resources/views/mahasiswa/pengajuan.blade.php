@@ -101,15 +101,23 @@
     </div>
 
     <div class="v-field">
+        <label class="v-label" for="bidangLainInput">Atau ketik Topik / Bidang Keahlian sendiri (opsional)</label>
+        <input id="bidangLainInput" name="bidang_keahlian_lain" type="text" class="v-input" maxlength="120" placeholder="Contoh: Internet of Things, EdTech, NLP..." value="{{ old('bidang_keahlian_lain') }}">
+        <div style="font-size:11px;color:var(--v-text-sec);margin-top:4px;">
+            Kalau diisi, topik ini yang dipakai (dan otomatis jadi pilihan baru di dropdown).
+        </div>
+    </div>
+
+    <div class="v-field">
         <label class="v-label" for="deskripsiSkripsi">Deskripsi Singkat &amp; Rumusan Masalah</label>
         <textarea id="deskripsiSkripsi" name="ringkasan_masalah" class="v-textarea" required>{{ old('ringkasan_masalah', $latestPengajuan?->ringkasan_masalah ?? '') }}</textarea>
     </div>
 
     <div class="v-grid-2" style="gap:16px;">
         <div class="v-field">
-            <label class="v-label" for="prefP1">Preferensi Dosen Pembimbing 1</label>
+            <label class="v-label" for="prefP1">Preferensi Dosen Pembimbing 1 (Opsional)</label>
             <select id="prefP1" name="preferensi_pembimbing_1_id" class="v-select">
-                <option value="">-- Pilih Preferensi Pembimbing 1 --</option>
+                <option value="">-- Tidak ada preferensi (opsional) --</option>
                 @foreach ($dosenList as $d)
                     <option value="{{ $d->id }}" {{ (string) old('preferensi_pembimbing_1_id', $latestPengajuan?->preferensi_pembimbing_1_id) === (string) $d->id ? 'selected' : '' }}>
                         {{ $d->fullName() }} ({{ $d->keahlian->pluck('nama_keahlian')->implode(', ') ?: 'Umum' }})
@@ -119,9 +127,9 @@
         </div>
 
         <div class="v-field">
-            <label class="v-label" for="prefP2">Preferensi Dosen Pembimbing 2</label>
+            <label class="v-label" for="prefP2">Preferensi Dosen Pembimbing 2 (Opsional)</label>
             <select id="prefP2" name="preferensi_pembimbing_2_id" class="v-select">
-                <option value="">-- Pilih Preferensi Pembimbing 2 --</option>
+                <option value="">-- Tidak ada preferensi (opsional) --</option>
                 @foreach ($dosenList as $d)
                     <option value="{{ $d->id }}" {{ (string) old('preferensi_pembimbing_2_id', $latestPengajuan?->preferensi_pembimbing_2_id) === (string) $d->id ? 'selected' : '' }}>
                         {{ $d->fullName() }} ({{ $d->keahlian->pluck('nama_keahlian')->implode(', ') ?: 'Umum' }})
@@ -129,6 +137,13 @@
                 @endforeach
             </select>
         </div>
+    </div>
+
+    <div style="font-size:11px;color:var(--v-text-sec);margin-top:-8px;line-height:1.7;">
+        Preferensi boleh dikosongkan — Koordinator Skripsi yang akan menetapkan dosen pembimbing.<br>
+        <span style="color:var(--status-warn-text);font-weight:600;">
+            Catatan: jika ingin memilih dosen pembimbing, wajib mengunggah Surat Rekomendasi Dosen (PDF, maks. 5 MB).
+        </span>
     </div>
 
     <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">

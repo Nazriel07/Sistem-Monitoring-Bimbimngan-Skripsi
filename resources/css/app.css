@@ -109,10 +109,16 @@
 
 html, body {
     max-width: 100%;
+}
+
+/* Root boleh memotong overflow horizontal, tetapi body tidak boleh menjadi
+   scroll container — kalau iya, position: sticky pada .v-topbar tidak bekerja. */
+html {
     overflow-x: hidden;
 }
 
 body {
+    overflow-x: clip;
     font-family: 'DM Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
     background-color: var(--v-bg);
     color: var(--v-text);
@@ -1017,5 +1023,399 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; colo
 
     .v-h2 {
         font-size: 20px;
+    }
+}
+
+/* ==========================================================================
+   Responsive refinements — tablet & phone
+   ========================================================================== */
+@media (max-width: 1120px) {
+    .v-content {
+        max-width: 100%;
+    }
+
+    .v-sidebar {
+        width: min(280px, 86vw);
+    }
+
+    .v-table-wrap {
+        overscroll-behavior-x: contain;
+    }
+}
+
+@media (max-width: 768px) {
+    .v-login-page {
+        padding: 12px;
+        gap: 16px;
+    }
+
+    .v-login-topbar {
+        height: auto;
+        min-height: 56px;
+        padding: 10px 12px;
+        flex-wrap: wrap;
+    }
+
+    .v-login-card {
+        max-width: 100%;
+    }
+
+    .v-login-footer {
+        padding: 0 8px;
+        line-height: 1.45;
+    }
+
+    .v-login-footer::after {
+        white-space: normal;
+        width: max-content;
+        max-width: calc(100vw - 24px);
+    }
+
+    .v-topbar {
+        padding: 0 12px;
+        gap: 8px;
+    }
+
+    .v-topbar-actions {
+        gap: 6px;
+    }
+
+    .v-breadcrumb {
+        font-size: 12px;
+    }
+
+    .v-notif-dropdown {
+        position: fixed;
+        top: 68px;
+        left: 12px;
+        right: 12px;
+        width: auto;
+        max-height: calc(100vh - 80px);
+        overflow-y: auto;
+    }
+
+    .v-card-strip {
+        flex-wrap: wrap;
+    }
+
+    .v-card,
+    .v-subbox,
+    .v-table th,
+    .v-table td {
+        overflow-wrap: anywhere;
+    }
+
+    .v-table th,
+    .v-table td {
+        padding: 10px 12px;
+    }
+
+    .v-h1 {
+        font-size: 26px;
+    }
+
+    /* 16px mencegah zoom otomatis Safari/iOS saat fokus ke input */
+    .v-input,
+    .v-select,
+    .v-textarea {
+        font-size: 16px;
+    }
+
+    .v-filter-chip {
+        min-height: 38px;
+        padding: 8px 12px;
+    }
+
+    .v-check-chip {
+        height: auto;
+        min-height: 38px;
+        padding: 8px 12px;
+        white-space: normal;
+    }
+
+    .v-tag-input-row {
+        flex-wrap: wrap;
+    }
+
+    .v-tag-input-row > .v-input {
+        flex: 1 1 180px;
+    }
+
+    .v-tag-input-row > .v-btn {
+        flex: 1 1 auto;
+    }
+
+    .v-toast {
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+    }
+}
+
+@media (max-width: 480px) {
+    .v-content {
+        padding: 12px;
+        gap: 12px;
+    }
+
+    .v-card,
+    .v-card-body {
+        padding: 14px;
+    }
+
+    .v-card-strip {
+        padding: 10px 14px;
+    }
+
+    .v-topbar {
+        padding: 0 10px;
+    }
+
+    .v-sidebar {
+        padding-bottom: calc(16px + env(safe-area-inset-bottom));
+    }
+
+    .v-user-pill {
+        display: none;
+    }
+
+    .v-page-header {
+        gap: 12px;
+    }
+
+    .v-page-header > .v-btn,
+    .v-page-header > a.v-btn {
+        width: 100%;
+    }
+
+    [style*="min-width:260px"],
+    [style*="min-width:220px"] {
+        min-width: 0 !important;
+    }
+
+    .v-grid-2,
+    .v-grid-3,
+    .v-grid-4,
+    .v-split-profile,
+    .v-split-right-modal,
+    .v-split-detail {
+        gap: 12px;
+    }
+
+    .v-btn {
+        padding: 10px 14px;
+    }
+
+    .v-h2 {
+        font-size: 18px;
+    }
+}
+
+/* ==========================================================================
+   Chat Bimbingan (Dosen ↔ Mahasiswa)
+   ========================================================================== */
+.v-chat-layout {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+}
+
+.v-chat-list {
+    padding: 0;
+    overflow: hidden;
+}
+
+.v-chat-list-title {
+    padding: 14px 16px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    color: var(--v-text-sec);
+    border-bottom: 1px solid var(--v-border);
+}
+
+.v-chat-contact {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--v-divider);
+    transition: background-color 0.15s ease;
+}
+
+.v-chat-contact:hover {
+    background: var(--v-hover);
+}
+
+.v-chat-contact.active {
+    background: var(--v-btn-primary-bg);
+}
+
+.v-chat-contact.active .v-chat-contact-name,
+.v-chat-contact.active .v-chat-contact-sub {
+    color: var(--v-btn-primary-text);
+}
+
+.v-chat-contact-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+}
+
+.v-chat-contact-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--v-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.v-chat-contact-sub {
+    font-size: 11px;
+    color: var(--v-text-sec);
+}
+
+.v-chat-badge {
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 9999px;
+    background: var(--status-crit-solid);
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.v-chat-panel {
+    display: flex;
+    flex-direction: column;
+    height: min(68vh, 620px);
+    min-height: 420px;
+}
+
+.v-chat-messages {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    background: var(--v-subtle);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.v-chat-row {
+    display: flex;
+    justify-content: flex-start;
+}
+
+.v-chat-row--mine {
+    justify-content: flex-end;
+}
+
+.v-chat-bubble {
+    max-width: min(76%, 520px);
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: var(--v-surface);
+    border: 1px solid var(--v-border);
+    font-size: 13px;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+
+.v-chat-row--mine .v-chat-bubble {
+    background: var(--v-btn-primary-bg);
+    border-color: var(--v-btn-primary-bg);
+    color: var(--v-btn-primary-text);
+}
+
+.v-chat-sender {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--v-sage);
+    margin-bottom: 4px;
+}
+
+.v-chat-row--mine .v-chat-sender {
+    color: var(--status-acc-text);
+}
+
+.v-chat-meta {
+    font-size: 11px;
+    color: var(--v-text-sec);
+    margin-top: 5px;
+}
+
+.v-chat-row--mine .v-chat-meta {
+    color: rgba(255, 255, 255, 0.7);
+    text-align: right;
+}
+
+.v-chat-empty {
+    margin: auto;
+    padding: 20px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--v-text-sec);
+}
+
+.v-chat-form {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px;
+    border-top: 1px solid var(--v-border);
+}
+
+.v-chat-form .v-input {
+    flex: 1;
+    min-width: 0;
+}
+
+@media (max-width: 1120px) {
+    .v-chat-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .v-chat-list {
+        display: flex;
+        overflow-x: auto;
+    }
+
+    .v-chat-list-title {
+        display: none;
+    }
+
+    .v-chat-contact {
+        flex: 0 0 220px;
+        border-bottom: none;
+        border-right: 1px solid var(--v-divider);
+    }
+}
+
+@media (max-width: 768px) {
+    .v-chat-panel {
+        height: auto;
+        min-height: 60vh;
+    }
+
+    .v-chat-bubble {
+        max-width: 88%;
+    }
+
+    .v-chat-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .v-chat-form .v-btn {
+        width: 100%;
     }
 }

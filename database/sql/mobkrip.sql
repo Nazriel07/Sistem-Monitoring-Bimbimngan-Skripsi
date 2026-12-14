@@ -23,6 +23,7 @@ DROP VIEW IF EXISTS `v_pengingat_tenggat_revisi`;
 DROP VIEW IF EXISTS `v_beban_bimbingan_dosen`;
 DROP VIEW IF EXISTS `v_monitoring_ketidakaktifan`;
 
+DROP TABLE IF EXISTS `chat_bimbingan`;
 DROP TABLE IF EXISTS `notifikasi_pengingat`;
 DROP TABLE IF EXISTS `catatan_bimbingan_revisi`;
 DROP TABLE IF EXISTS `progres_skripsi`;
@@ -377,6 +378,28 @@ CREATE TABLE `notifikasi_pengingat` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================================================
+-- 14. TABEL CHAT BIMBINGAN (Interaksi langsung Dosen ↔ Mahasiswa)
+--     Thread pesan per skripsi & per dosen pembimbing, lengkap dengan status baca
+-- ============================================================================
+CREATE TABLE `chat_bimbingan` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `skripsi_id` BIGINT UNSIGNED NOT NULL,
+  `dosen_id` BIGINT UNSIGNED NOT NULL,
+  `mahasiswa_id` BIGINT UNSIGNED NOT NULL,
+  `pengirim` ENUM('dosen', 'mahasiswa') NOT NULL,
+  `isi_pesan` TEXT NOT NULL,
+  `dibaca_at` DATETIME NULL DEFAULT NULL,
+  `created_at` TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_chat_thread` (`skripsi_id`, `dosen_id`, `created_at`),
+  KEY `idx_chat_belum_dibaca` (`dosen_id`, `mahasiswa_id`, `dibaca_at`),
+  CONSTRAINT `fk_chat_skripsi` FOREIGN KEY (`skripsi_id`) REFERENCES `skripsi_bimbingan` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fk_chat_dosen` FOREIGN KEY (`dosen_id`) REFERENCES `dosen` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fk_chat_mahasiswa` FOREIGN KEY (`mahasiswa_id`) REFERENCES `mahasiswa` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================================
 -- VIEWS UNTUK DASHBOARD MONITORING & PENGINGAT OTOMATIS
 -- ============================================================================
 
@@ -518,3 +541,7 @@ INSERT INTO `catatan_bimbingan_revisi` (`id`, `skripsi_id`, `booking_id`, `progr
 
 INSERT INTO `notifikasi_pengingat` (`user_id`, `skripsi_id`, `revisi_id`, `jenis_pengingat`, `judul`, `pesan`, `channel`, `status_terkirim`, `scheduled_at`) VALUES
 (5, 1, 1, 'h_min_1_revisi', 'Pengingat H-1 Tenggat Revisi Bab 3', 'Besok adalah batas akhir pengumpulan revisi Bab 3. Segera unggah perbaikan draf Anda.', 'sistem', 'pending', NOW());
+
+INSERT INTO `chat_bimbingan` (`id`, `skripsi_id`, `dosen_id`, `mahasiswa_id`, `pengirim`, `isi_pesan`, `dibaca_at`) VALUES
+(1, 1, 1, 1, 'dosen', 'Halo Nazriel, draf Bab 3 sudah saya baca. Mohon perbaiki diagram alur penelitiannya.', NOW()),
+(2, 1, 1, 1, 'mahasiswa', 'Baik Bu, saya perbaiki diagramnya hari ini juga.', NOW());

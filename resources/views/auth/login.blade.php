@@ -30,7 +30,6 @@
         @csrf
         <div class="v-card-strip">
             <span>AUTENTIKASI SSO AKADEMIK UPI</span>
-            <span class="font-mono" style="color:#94A3B8;font-size:11px;">MySQL Connected</span>
         </div>
 
         <div class="v-card-body" style="display:flex;flex-direction:column;gap:18px;">

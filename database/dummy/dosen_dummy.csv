@@ -1,12 +1,20 @@
 nip,nama_lengkap,email,no_whatsapp,password,kuota_maksimal,keahlian,is_dosen_wali
-199911012024011001,"Dr. Andi Pratama, M.Kom.",andi.pratama@dummy.upi.edu,081310000001,password,12,"Rekayasa Perangkat Lunak, Machine Learning",1
-199912022024011002,"Siti Nurhaliza, S.Kom., M.T.",siti.nurhaliza@dummy.upi.edu,081310000002,password,10,"Sistem Informasi, Basis Data",1
-199913032024011003,"Dr. Rizky Ramadhan, M.Kom.",rizky.ramadhan@dummy.upi.edu,081310000003,password,8,"Computer Vision, AI / Data Science",1
-199914042024011004,"Maya Sari, S.Pd., M.Kom.",maya.sari@dummy.upi.edu,081310000004,password,14,"Multimedia Pembelajaran, Game Edukasi",1
-199915052024011005,"Dr. Fajar Nugroho, M.Kom.",fajar.nugroho@dummy.upi.edu,081310000005,password,10,"Jaringan Komputer, Keamanan Informasi",0
-199916062024011006,"Lala Aprilia, S.Kom., M.T.",lala.aprilia@dummy.upi.edu,081310000006,password,12,"Data Mining, Sistem Informasi",1
-199917072024011007,"Dr. Gita Puspita, M.Pd.",gita.puspita@dummy.upi.edu,081310000007,password,8,"Pendidikan Informatika, Media Pembelajaran",0
-199918082024011008,"Hendra Wijaya, S.Kom., M.Kom.",hendra.wijaya@dummy.upi.edu,081310000008,password,12,"Web Development, Mobile Development",1
-199919092024011009,"Nurul Hidayah, S.Pd., M.Kom.",nurul.hidayah@dummy.upi.edu,081310000009,password,10,"Game Edukasi, Multimedia Pembelajaran",1
-199920102024011010,"Dr. Irfan Maulana, M.Kom.",irfan.maulana@dummy.upi.edu,081310000010,password,8,"AI / Data Science, NLP",0
-199921112024011011,"Dewi Anggraini, S.Kom., M.T.",dewi.anggraini@dummy.upi.edu,081310000011,password,14,"Basis Data, Sistem Informasi",1
+199900000000000001,"Andi Pratama, M.Kom.",dosen01@dummy.upi.edu,08141000000,password,8,"Rekayasa Perangkat Lunak, Basis Data",1
+199900000000000002,"Siti Pratama, M.T.",dosen02@dummy.upi.edu,08141000001,password,10,"Machine Learning, Computer Vision",1
+199900000000000003,"Rizky Pratama, M.Pd.",dosen03@dummy.upi.edu,08141000002,password,12,"Sistem Informasi, AI / Data Science",1
+199900000000000004,"Maya Pratama, S.Kom., M.Kom.",dosen04@dummy.upi.edu,08141000003,password,14,"Basis Data, Multimedia Pembelajaran",0
+199900000000000005,"Fajar Pratama, M.Kom.",dosen05@dummy.upi.edu,08141000004,password,16,"Computer Vision, Game Edukasi",1
+199900000000000006,"Lala Pratama, M.T.",dosen06@dummy.upi.edu,08141000005,password,8,"AI / Data Science, Jaringan Komputer",1
+199900000000000007,"Gita Pratama, M.Pd.",dosen07@dummy.upi.edu,08141000006,password,10,"Multimedia Pembelajaran, Keamanan Informasi",1
+199900000000000008,"Hendra Pratama, S.Kom., M.Kom.",dosen08@dummy.upi.edu,08141000007,password,12,"Game Edukasi, Data Mining",0
+199900000000000009,"Nurul Pratama, M.Kom.",dosen09@dummy.upi.edu,08141000008,password,14,"Jaringan Komputer, Pendidikan Informatika",1
+199900000000000010,"Irfan Pratama, M.T.",dosen10@dummy.upi.edu,08141000009,password,16,"Rekayasa Perangkat Lunak, Keamanan Informasi",1
+199900000000000011,"Dewi Pratama, M.Pd.",dosen11@dummy.upi.edu,08141000010,password,8,"Machine Learning, Data Mining",1
+199900000000000012,"Budi Pratama, S.Kom., M.Kom.",dosen12@dummy.upi.edu,08141000011,password,10,"Sistem Informasi, Pendidikan Informatika",0
+199900000000000013,"Rina Pratama, M.Kom.",dosen13@dummy.upi.edu,08141000012,password,12,"Rekayasa Perangkat Lunak, Basis Data",1
+199900000000000014,"Yuni Pratama, M.T.",dosen14@dummy.upi.edu,08141000013,password,14,"Machine Learning, Computer Vision",0
+199900000000000015,"Slamet Pratama, M.Pd.",dosen15@dummy.upi.edu,08141000014,password,16,"Sistem Informasi, AI / Data Science",0
+199900000000000016,"Retno Pratama, S.Kom., M.Kom.",dosen16@dummy.upi.edu,08141000015,password,8,"Basis Data, Multimedia Pembelajaran",0
+199900000000000017,"Agus Pratama, M.Kom.",dosen17@dummy.upi.edu,08141000016,password,10,"Computer Vision, Game Edukasi",0
+199900000000000018,"Fitri Pratama, M.T.",dosen18@dummy.upi.edu,08141000017,password,12,"AI / Data Science, Jaringan Komputer",0
+199900000000000019,"Rahman Pratama, M.Pd.",dosen19@dummy.upi.edu,08141000018,password,14,"Multimedia Pembelajaran, Keamanan Informasi",0

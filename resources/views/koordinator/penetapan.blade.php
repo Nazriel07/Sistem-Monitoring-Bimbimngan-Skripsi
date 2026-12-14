@@ -91,7 +91,6 @@
                                     {{ basename($pj->file_surat_rekomendasi) }} ↗
                                 </a>
                             @else
-                                <span style="font-size:12px;color:var(--v-text-sec);">— (Opsional kosong)</span>
                             @endif
                         </td>
                         <td>

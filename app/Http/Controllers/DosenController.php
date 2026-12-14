@@ -8,12 +8,14 @@ use App\Models\Dosen;
 use App\Models\JadwalKetersediaanDosen;
 use App\Models\Mahasiswa;
 use App\Models\NotifikasiPengingat;
+use App\Models\PesanBimbingan;
 use App\Models\ProgresSkripsi;
 use App\Models\SkripsiBimbingan;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class DosenController extends Controller
 {
@@ -346,5 +348,94 @@ class DosenController extends Controller
         });
 
         return back()->with('success', 'Jadwal ketersediaan per hari berhasil disimpan ke database.');
+    }
+
+    public function chat(?string $nim = null)
+    {
+        $dosen = $this->currentDosen();
+
+        $skripsiList = SkripsiBimbingan::with('mahasiswa.user')
+            ->where('status_skripsi', 'aktif')
+            ->where(function ($q) use ($dosen) {
+                $q->where('pembimbing_1_id', $dosen->id)
+                    ->orWhere('pembimbing_2_id', $dosen->id);
+            })
+            ->latest('id')
+            ->get();
+
+        $skripsi = $nim
+            ? $skripsiList->first(fn (SkripsiBimbingan $s) => $s->mahasiswa?->nim === $nim)
+            : $skripsiList->first();
+
+        $belumDibaca = PesanBimbingan::where('dosen_id', $dosen->id)
+            ->where('pengirim', 'mahasiswa')
+            ->whereNull('dibaca_at')
+            ->selectRaw('skripsi_id, COUNT(*) as jumlah')
+            ->groupBy('skripsi_id')
+            ->pluck('jumlah', 'skripsi_id');
+
+        $pesans = collect();
+        if ($skripsi) {
+            $pesans = PesanBimbingan::with(['dosen', 'mahasiswa'])
+                ->where('skripsi_id', $skripsi->id)
+                ->where('dosen_id', $dosen->id)
+                ->oldest('id')
+                ->get();
+
+            PesanBimbingan::where('skripsi_id', $skripsi->id)
+                ->where('dosen_id', $dosen->id)
+                ->where('pengirim', 'mahasiswa')
+                ->whereNull('dibaca_at')
+                ->update(['dibaca_at' => now()]);
+
+            $belumDibaca->put($skripsi->id, 0);
+        }
+
+        return view('dosen.chat', compact('dosen', 'skripsiList', 'skripsi', 'pesans', 'belumDibaca'));
+    }
+
+    public function storeChat(Request $request, string $nim): RedirectResponse
+    {
+        $dosen = $this->currentDosen();
+        $mahasiswa = Mahasiswa::where('nim', $nim)->firstOrFail();
+
+        $skripsi = SkripsiBimbingan::where('mahasiswa_id', $mahasiswa->id)
+            ->where('status_skripsi', 'aktif')
+            ->where(function ($q) use ($dosen) {
+                $q->where('pembimbing_1_id', $dosen->id)
+                    ->orWhere('pembimbing_2_id', $dosen->id);
+            })
+            ->firstOrFail();
+
+        $data = $request->validate([
+            'isi_pesan' => ['required', 'string', 'max:1000'],
+        ]);
+        $isi = trim($data['isi_pesan']);
+
+        DB::transaction(function () use ($skripsi, $dosen, $mahasiswa, $isi) {
+            PesanBimbingan::create([
+                'skripsi_id' => $skripsi->id,
+                'dosen_id' => $dosen->id,
+                'mahasiswa_id' => $mahasiswa->id,
+                'pengirim' => 'dosen',
+                'isi_pesan' => $isi,
+            ]);
+
+            if ($mahasiswa->user_id) {
+                NotifikasiPengingat::create([
+                    'user_id' => $mahasiswa->user_id,
+                    'skripsi_id' => $skripsi->id,
+                    'jenis_pengingat' => 'umum',
+                    'judul' => 'Pesan baru dari ' . $dosen->fullName(),
+                    'pesan' => Str::limit($isi, 120),
+                    'channel' => 'sistem',
+                    'status_terkirim' => 'terkirim',
+                    'sent_at' => now(),
+                ]);
+            }
+        });
+
+        return redirect()->route('dosen.chat', ['nim' => $nim])
+            ->with('success', 'Pesan berhasil dikirim ke mahasiswa.');
     }
 }

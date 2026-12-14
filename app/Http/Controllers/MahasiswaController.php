@@ -9,7 +9,6 @@ use App\Models\Dosen;
 use App\Models\JadwalKetersediaanDosen;
 use App\Models\Mahasiswa;
 use App\Models\NotifikasiPengingat;
-use App\Models\PesanBimbingan;
 use App\Models\PengajuanJudul;
 use App\Models\ProgresSkripsi;
 use App\Models\SkripsiBimbingan;
@@ -227,9 +226,24 @@ class MahasiswaController extends Controller
                 ->get()
             : collect();
 
+        $riwayatProgres = $skripsiAktif
+            ? ProgresSkripsi::where('skripsi_id', $skripsiAktif->id)
+                ->orderByDesc('tanggal_lapor')
+                ->orderByDesc('id')
+                ->limit(8)
+                ->get()
+            : collect();
+
         $latestRevisi = $riwayatRevisi->first();
 
-        return view('mahasiswa.progres', compact('mahasiswa', 'skripsiAktif', 'latestProgres', 'riwayatRevisi', 'latestRevisi'));
+        return view('mahasiswa.progres', compact(
+            'mahasiswa',
+            'skripsiAktif',
+            'latestProgres',
+            'riwayatProgres',
+            'riwayatRevisi',
+            'latestRevisi'
+        ));
     }
 
     public function storeProgres(Request $request): RedirectResponse
@@ -242,14 +256,21 @@ class MahasiswaController extends Controller
             'tautan_google_docs' => ['nullable', 'url', 'max:500'],
             'aktivitas_terkini' => ['required', 'string', 'max:255'],
             'catatan_mahasiswa' => ['nullable', 'string', 'max:1000'],
+            'file_draf_skripsi' => ['nullable', 'file', 'mimes:pdf,doc,docx', 'max:5120'],
         ]);
 
-        DB::transaction(function () use ($mahasiswa, $skripsi, $data) {
+        $fileDraf = null;
+        if ($request->hasFile('file_draf_skripsi')) {
+            $fileDraf = $request->file('file_draf_skripsi')->store('draf', 'public');
+        }
+
+        DB::transaction(function () use ($mahasiswa, $skripsi, $data, $fileDraf) {
             ProgresSkripsi::create([
                 'skripsi_id' => $skripsi->id,
                 'mahasiswa_id' => $mahasiswa->id,
                 'tahapan_bab' => $data['tahapan_bab'],
                 'tautan_google_docs' => $data['tautan_google_docs'] ?? null,
+                'file_draf_skripsi' => $fileDraf,
                 'aktivitas_terkini' => trim($data['aktivitas_terkini']),
                 'catatan_mahasiswa' => $data['catatan_mahasiswa'] ?? null,
                 'tanggal_lapor' => now(),
@@ -265,7 +286,25 @@ class MahasiswaController extends Controller
             ]);
         });
 
-        return redirect()->route('mahasiswa.progres')->with('success', 'Laporan progres & tautan Google Docs berhasil tersimpan.');
+        $dosenPembimbing = Dosen::whereIn('id', array_filter([$skripsi->pembimbing_1_id, $skripsi->pembimbing_2_id]))
+            ->whereNotNull('user_id')
+            ->get();
+
+        foreach ($dosenPembimbing as $dosen) {
+            NotifikasiPengingat::create([
+                'user_id' => $dosen->user_id,
+                'skripsi_id' => $skripsi->id,
+                'jenis_pengingat' => 'umum',
+                'judul' => "Draf {$data['tahapan_bab']} dikirim mahasiswa",
+                'pesan' => $mahasiswa->nama_mahasiswa . ' (' . $mahasiswa->nim . '): '
+                    . Str::limit(trim($data['aktivitas_terkini']), 120),
+                'channel' => 'sistem',
+                'status_terkirim' => 'terkirim',
+                'sent_at' => now(),
+            ]);
+        }
+
+        return redirect()->route('mahasiswa.progres')->with('success', 'Draf & laporan progres terkirim ke dosen pembimbing.');
     }
 
     public function replyRevisi(Request $request, int $revisiId): RedirectResponse
@@ -281,101 +320,25 @@ class MahasiswaController extends Controller
             'status_revisi' => $revisi->status_revisi === 'belum_selesai' ? 'sudah_diperbaiki' : $revisi->status_revisi,
         ]);
 
+        if ($revisi->dosen?->user_id) {
+            NotifikasiPengingat::create([
+                'user_id' => $revisi->dosen->user_id,
+                'skripsi_id' => $revisi->skripsi_id,
+                'revisi_id' => $revisi->id,
+                'jenis_pengingat' => 'umum',
+                'judul' => 'Revisi dibalas mahasiswa',
+                'pesan' => ($revisi->skripsi?->mahasiswa?->nama_mahasiswa ?? 'Mahasiswa')
+                    . ': ' . Str::limit(trim($data['balasan_mahasiswa']), 120),
+                'channel' => 'sistem',
+                'status_terkirim' => 'terkirim',
+                'sent_at' => now(),
+            ]);
+        }
+
         if ($revisi->skripsi?->mahasiswa) {
             $revisi->skripsi->mahasiswa->update(['last_activity_at' => now()]);
         }
 
         return redirect()->route('mahasiswa.progres')->with('success', 'Balasan komentar Anda tersimpan & dikirim ke dosen.');
-    }
-
-    public function chat(Request $request)
-    {
-        $mahasiswa = $this->currentMahasiswa();
-
-        $skripsi = $mahasiswa->skripsiAktif()->with(['pembimbing1.user', 'pembimbing2.user'])->first();
-        $dosenList = $skripsi
-            ? collect([$skripsi->pembimbing1, $skripsi->pembimbing2])->filter()->values()
-            : collect();
-
-        $dosenId = (int) $request->query('dosen', $dosenList->first()?->id ?? 0);
-        $dosen = $dosenList->firstWhere('id', $dosenId) ?? $dosenList->first();
-
-        $belumDibaca = collect();
-        if ($skripsi) {
-            $belumDibaca = PesanBimbingan::where('skripsi_id', $skripsi->id)
-                ->where('pengirim', 'dosen')
-                ->whereNull('dibaca_at')
-                ->selectRaw('dosen_id, COUNT(*) as jumlah')
-                ->groupBy('dosen_id')
-                ->pluck('jumlah', 'dosen_id');
-        }
-
-        $pesans = collect();
-        if ($skripsi && $dosen) {
-            $pesans = PesanBimbingan::with(['dosen', 'mahasiswa'])
-                ->where('skripsi_id', $skripsi->id)
-                ->where('dosen_id', $dosen->id)
-                ->oldest('id')
-                ->get();
-
-            PesanBimbingan::where('skripsi_id', $skripsi->id)
-                ->where('dosen_id', $dosen->id)
-                ->where('pengirim', 'dosen')
-                ->whereNull('dibaca_at')
-                ->update(['dibaca_at' => now()]);
-
-            $belumDibaca->put($dosen->id, 0);
-        }
-
-        return view('mahasiswa.chat', compact('mahasiswa', 'skripsi', 'dosenList', 'dosen', 'pesans', 'belumDibaca'));
-    }
-
-    public function storeChat(Request $request): RedirectResponse
-    {
-        $mahasiswa = $this->currentMahasiswa();
-        $skripsi = $mahasiswa->skripsiAktif()->firstOrFail();
-
-        $data = $request->validate([
-            'dosen_id' => ['required', 'exists:dosen,id'],
-            'isi_pesan' => ['required', 'string', 'max:1000'],
-        ]);
-
-        $dosenId = (int) $data['dosen_id'];
-        abort_unless(
-            in_array($dosenId, [$skripsi->pembimbing_1_id, $skripsi->pembimbing_2_id], true),
-            403,
-            'Dosen tersebut bukan pembimbing skripsi Anda.'
-        );
-
-        $dosen = Dosen::findOrFail($dosenId);
-        $isi = trim($data['isi_pesan']);
-
-        DB::transaction(function () use ($skripsi, $dosen, $mahasiswa, $isi) {
-            PesanBimbingan::create([
-                'skripsi_id' => $skripsi->id,
-                'dosen_id' => $dosen->id,
-                'mahasiswa_id' => $mahasiswa->id,
-                'pengirim' => 'mahasiswa',
-                'isi_pesan' => $isi,
-            ]);
-
-            if ($dosen->user_id) {
-                NotifikasiPengingat::create([
-                    'user_id' => $dosen->user_id,
-                    'skripsi_id' => $skripsi->id,
-                    'jenis_pengingat' => 'umum',
-                    'judul' => 'Pesan baru dari ' . $mahasiswa->nama_mahasiswa,
-                    'pesan' => Str::limit($isi, 120),
-                    'channel' => 'sistem',
-                    'status_terkirim' => 'terkirim',
-                    'sent_at' => now(),
-                ]);
-            }
-
-            $mahasiswa->update(['last_activity_at' => now()]);
-        });
-
-        return redirect()->route('mahasiswa.chat', ['dosen' => $dosen->id])
-            ->with('success', 'Pesan berhasil dikirim ke dosen pembimbing.');
     }
 }

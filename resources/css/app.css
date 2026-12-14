@@ -1212,210 +1212,106 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; colo
 }
 
 /* ==========================================================================
-   Chat Bimbingan (Dosen ↔ Mahasiswa)
+   Timeline Alur Bimbingan (Dashboard Dosen)
    ========================================================================== */
-.v-chat-layout {
+.v-timeline-row {
     display: grid;
-    grid-template-columns: 260px minmax(0, 1fr);
+    grid-template-columns: 170px minmax(0, 1fr);
     gap: 16px;
-    align-items: start;
-}
-
-.v-chat-list {
-    padding: 0;
-    overflow: hidden;
-}
-
-.v-chat-list-title {
-    padding: 14px 16px;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.5px;
-    color: var(--v-text-sec);
-    border-bottom: 1px solid var(--v-border);
-}
-
-.v-chat-contact {
-    display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 10px 14px;
+    padding: 12px 0;
     border-bottom: 1px solid var(--v-divider);
-    transition: background-color 0.15s ease;
 }
 
-.v-chat-contact:hover {
-    background: var(--v-hover);
+.v-timeline-row:last-child {
+    border-bottom: none;
 }
 
-.v-chat-contact.active {
-    background: var(--v-btn-primary-bg);
+.v-timeline-nama {
+    min-width: 0;
+    font-size: 13px;
 }
 
-.v-chat-contact.active .v-chat-contact-name,
-.v-chat-contact.active .v-chat-contact-sub {
-    color: var(--v-btn-primary-text);
+.v-timeline-steps {
+    display: flex;
+    align-items: flex-start;
 }
 
-.v-chat-contact-text {
+.v-timeline-step {
+    position: relative;
+    flex: 1;
+    min-width: 0;
     display: flex;
     flex-direction: column;
-    min-width: 0;
-    flex: 1;
+    align-items: center;
+    gap: 3px;
+    text-align: center;
 }
 
-.v-chat-contact-name {
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--v-text);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+.v-timeline-step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 11px;
+    left: calc(50% + 14px);
+    width: calc(100% - 28px);
+    height: 2px;
+    background: var(--v-border);
 }
 
-.v-chat-contact-sub {
-    font-size: 11px;
-    color: var(--v-text-sec);
+.v-timeline-step.done:not(:last-child)::after {
+    background: var(--v-sage);
 }
 
-.v-chat-badge {
-    min-width: 20px;
-    height: 20px;
-    padding: 0 6px;
+.v-timeline-dot {
+    position: relative;
+    z-index: 1;
+    width: 22px;
+    height: 22px;
     border-radius: 9999px;
-    background: var(--status-crit-solid);
-    color: #FFFFFF;
-    font-size: 11px;
+    background: var(--v-surface);
+    border: 2px solid var(--v-border);
+    color: var(--v-text-sec);
+    font-size: 10px;
     font-weight: 700;
     display: inline-flex;
     align-items: center;
     justify-content: center;
 }
 
-.v-chat-panel {
-    display: flex;
-    flex-direction: column;
-    height: min(68vh, 620px);
-    min-height: 420px;
+.v-timeline-step.done .v-timeline-dot {
+    background: var(--v-sage);
+    border-color: var(--v-sage);
+    color: #FFFFFF;
 }
 
-.v-chat-messages {
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-    background: var(--v-subtle);
-    padding: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+.v-timeline-step.current .v-timeline-dot {
+    border-color: var(--v-navy);
+    box-shadow: 0 0 0 3px var(--status-acc-bg);
 }
 
-.v-chat-row {
-    display: flex;
-    justify-content: flex-start;
-}
-
-.v-chat-row--mine {
-    justify-content: flex-end;
-}
-
-.v-chat-bubble {
-    max-width: min(76%, 520px);
-    padding: 10px 14px;
-    border-radius: 12px;
-    background: var(--v-surface);
-    border: 1px solid var(--v-border);
-    font-size: 13px;
-    line-height: 1.55;
-    overflow-wrap: anywhere;
-}
-
-.v-chat-row--mine .v-chat-bubble {
-    background: var(--v-btn-primary-bg);
-    border-color: var(--v-btn-primary-bg);
-    color: var(--v-btn-primary-text);
-}
-
-.v-chat-sender {
+.v-timeline-label {
     font-size: 11px;
-    font-weight: 700;
+    font-weight: 600;
+    color: var(--v-text-sec);
+    white-space: nowrap;
+}
+
+.v-timeline-step.done .v-timeline-label {
     color: var(--v-sage);
-    margin-bottom: 4px;
 }
 
-.v-chat-row--mine .v-chat-sender {
-    color: var(--status-acc-text);
-}
-
-.v-chat-meta {
-    font-size: 11px;
+.v-timeline-date {
+    font-size: 10px;
     color: var(--v-text-sec);
-    margin-top: 5px;
-}
-
-.v-chat-row--mine .v-chat-meta {
-    color: rgba(255, 255, 255, 0.7);
-    text-align: right;
-}
-
-.v-chat-empty {
-    margin: auto;
-    padding: 20px;
-    text-align: center;
-    font-size: 13px;
-    color: var(--v-text-sec);
-}
-
-.v-chat-form {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 14px;
-    border-top: 1px solid var(--v-border);
-}
-
-.v-chat-form .v-input {
-    flex: 1;
-    min-width: 0;
-}
-
-@media (max-width: 1120px) {
-    .v-chat-layout {
-        grid-template-columns: 1fr;
-    }
-
-    .v-chat-list {
-        display: flex;
-        overflow-x: auto;
-    }
-
-    .v-chat-list-title {
-        display: none;
-    }
-
-    .v-chat-contact {
-        flex: 0 0 220px;
-        border-bottom: none;
-        border-right: 1px solid var(--v-divider);
-    }
 }
 
 @media (max-width: 768px) {
-    .v-chat-panel {
-        height: auto;
-        min-height: 60vh;
+    .v-timeline-row {
+        grid-template-columns: 1fr;
+        gap: 8px;
     }
 
-    .v-chat-bubble {
-        max-width: 88%;
-    }
-
-    .v-chat-form {
-        flex-direction: column;
-        align-items: stretch;
-    }
-
-    .v-chat-form .v-btn {
-        width: 100%;
+    .v-timeline-label {
+        font-size: 10px;
     }
 }

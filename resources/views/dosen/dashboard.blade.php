@@ -48,6 +48,37 @@
     </div>
 </div>
 
+{{-- Timeline Alur Bimbingan --}}
+<div class="v-card" style="display:flex;flex-direction:column;gap:6px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
+        <div>
+            <h2 class="v-h4">Alur Bimbingan Terkini</h2>
+            <p class="v-sub" style="font-size:12px;margin-top:2px;">Draf masuk → Revisi dosen → Dibalas mahasiswa → ACC.</p>
+        </div>
+        <span class="v-chip v-chip-neutral">MONITORING REAL-TIME DARI DATABASE</span>
+    </div>
+
+    @forelse ($timeline as $t)
+        <div class="v-timeline-row">
+            <div class="v-timeline-nama">
+                <div style="font-weight:600;">{{ $t->nama }}</div>
+                <div class="font-mono" style="font-size:11px;color:var(--v-text-sec);">{{ $t->nim }}</div>
+            </div>
+            <div class="v-timeline-steps">
+                @foreach ($t->steps as $i => $step)
+                    <div class="v-timeline-step {{ $step['done'] ? 'done' : '' }} {{ $loop->index === $t->current ? 'current' : '' }}">
+                        <span class="v-timeline-dot">{{ $step['done'] ? '✓' : $loop->iteration }}</span>
+                        <span class="v-timeline-label">{{ $step['label'] }}</span>
+                        <span class="v-timeline-date font-mono">{{ $step['tanggal'] ?? '—' }}</span>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    @empty
+        <div style="padding:16px;text-align:center;color:var(--v-text-sec);font-size:13px;">Belum ada mahasiswa bimbingan.</div>
+    @endforelse
+</div>
+
 {{-- Filter Chips --}}
 <div class="v-filter-row">
     <button type="button" class="v-filter-chip active" data-status-filter="all">SEMUA ({{ $counts['all'] }})</button>

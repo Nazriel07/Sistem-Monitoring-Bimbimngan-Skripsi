@@ -41,9 +41,6 @@ Route::middleware('auth')->group(function () {
         Route::get('/jadwal', [MahasiswaController::class, 'jadwal'])->name('jadwal');
         Route::post('/booking', [MahasiswaController::class, 'storeBooking'])->name('booking.store');
 
-        Route::get('/chat', [MahasiswaController::class, 'chat'])->name('chat');
-        Route::post('/chat', [MahasiswaController::class, 'storeChat'])->name('chat.store');
-
         Route::get('/progres', [MahasiswaController::class, 'progres'])->name('progres');
         Route::post('/progres', [MahasiswaController::class, 'storeProgres'])->name('progres.store');
         Route::post('/revisi/{revisiId}/reply', [MahasiswaController::class, 'replyRevisi'])->name('revisi.reply');
@@ -52,11 +49,10 @@ Route::middleware('auth')->group(function () {
     Route::prefix('dosen')->name('dosen.')->group(function () {
         Route::get('/dashboard', [DosenController::class, 'dashboard'])->name('dashboard');
         Route::get('/perwalian', [DosenController::class, 'perwalian'])->name('perwalian');
-        Route::get('/chat/{nim?}', [DosenController::class, 'chat'])->name('chat');
-        Route::post('/chat/{nim}', [DosenController::class, 'storeChat'])->name('chat.store');
         Route::get('/detail/{nim?}', [DosenController::class, 'detail'])->name('detail');
         Route::get('/jadwal', [DosenController::class, 'jadwal'])->name('jadwal');
         Route::post('/detail/{nim}/revisi', [DosenController::class, 'storeRevisi'])->name('revisi.store');
+        Route::post('/revisi/{revisi}/acc', [DosenController::class, 'accRevisi'])->name('revisi.acc');
         Route::post('/jadwal', [DosenController::class, 'storeJadwal'])->name('jadwal.store');
     });
 

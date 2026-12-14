@@ -27,7 +27,7 @@
         <p class="v-sub" style="margin-top:6px;">Progres dapat dilaporkan setelah pengajuan judul disetujui Koordinator Skripsi.</p>
     </div>
 @else
-    <form action="{{ route('mahasiswa.progres.store') }}" method="POST" class="v-card" style="display:flex;flex-direction:column;gap:14px;">
+    <form action="{{ route('mahasiswa.progres.store') }}" method="POST" enctype="multipart/form-data" class="v-card" style="display:flex;flex-direction:column;gap:14px;">
         @csrf
         <div class="v-grid-2" style="gap:16px;">
             <div class="v-field">
@@ -50,6 +50,17 @@
             </div>
         </div>
 
+        <div class="v-field">
+            <label class="v-label" for="fileDraf">Kirim File Draf Skripsi (PDF / DOC / DOCX, maks. 5 MB)</label>
+            <input id="fileDraf" name="file_draf_skripsi" type="file" class="v-input" accept=".pdf,.doc,.docx">
+            @if ($latestProgres?->file_draf_skripsi)
+                <a href="{{ asset('storage/' . $latestProgres->file_draf_skripsi) }}" target="_blank" class="v-btn v-btn-sage-outline v-btn-sm" style="margin-top:8px;align-self:flex-start;">
+                    ↓ Draf Terakhir: {{ basename($latestProgres->file_draf_skripsi) }}
+                </a>
+            @endif
+            <span class="v-caption">Draf yang dikirim langsung tampil di halaman detail dosen pembimbing.</span>
+        </div>
+
         <div style="display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;">
             <div class="v-field" style="flex:1;min-width:260px;">
                 <label class="v-label" for="aktTextarea">Catatan Aktivitas Terkini</label>
@@ -60,6 +71,48 @@
             </button>
         </div>
     </form>
+
+    {{-- Riwayat Laporan Progres yang sudah dikirim ke dosen --}}
+    <div class="v-table-card">
+        <div style="background:var(--v-subtle);border-bottom:1px solid var(--v-border);padding:14px 20px;">
+            <h2 class="v-h4">Riwayat Laporan Progres Terkirim</h2>
+        </div>
+        <div class="v-table-wrap">
+            <table class="v-table">
+                <thead>
+                    <tr>
+                        <th style="width:145px;">Waktu Lapor</th>
+                        <th style="width:120px;">Tahap</th>
+                        <th>Aktivitas Terkini</th>
+                        <th style="width:190px;">Draf / Tautan</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($riwayatProgres as $rp)
+                        <tr>
+                            <td class="font-mono" style="font-size:13px;">{{ $rp->tanggal_lapor->format('d/m/Y H:i') }}</td>
+                            <td style="font-weight:500;">{{ $rp->tahapan_bab }}</td>
+                            <td style="font-size:13px;color:var(--v-text-sec);">{{ $rp->aktivitas_terkini }}</td>
+                            <td>
+                                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                                    @if ($rp->file_draf_skripsi)
+                                        <a href="{{ asset('storage/' . $rp->file_draf_skripsi) }}" target="_blank" class="v-chip v-chip-info font-mono">↓ Draf</a>
+                                    @endif
+                                    @if ($rp->tautan_google_docs)
+                                        <a href="{{ $rp->tautan_google_docs }}" target="_blank" class="v-chip v-chip-acc">↗ Docs</a>
+                                    @endif
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="4" style="text-align:center;color:var(--v-text-sec);padding:24px;">Belum ada laporan progres yang dikirim.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
 
     <div class="v-table-card">
         <div style="background:var(--v-subtle);border-bottom:1px solid var(--v-border);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">

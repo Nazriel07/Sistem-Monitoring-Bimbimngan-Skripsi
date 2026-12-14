@@ -64,12 +64,6 @@ document.addEventListener('DOMContentLoaded', () => {
         document.addEventListener('click', () => bellMenu.classList.remove('open'));
     }
 
-    // Chat: scroll ke pesan terakhir saat halaman dibuka
-    const chatMessages = document.getElementById('chatMessages');
-    if (chatMessages) {
-        chatMessages.scrollTop = chatMessages.scrollHeight;
-    }
-
     // Password Toggle
     document.querySelectorAll('[data-toggle-password]').forEach((btn) => {
         btn.addEventListener('click', () => {

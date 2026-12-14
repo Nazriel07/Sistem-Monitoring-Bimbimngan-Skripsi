@@ -23,7 +23,13 @@ DROP VIEW IF EXISTS `v_pengingat_tenggat_revisi`;
 DROP VIEW IF EXISTS `v_beban_bimbingan_dosen`;
 DROP VIEW IF EXISTS `v_monitoring_ketidakaktifan`;
 
-DROP TABLE IF EXISTS `chat_bimbingan`;
+DROP TABLE IF EXISTS `catatan_perwalian`;
+DROP TABLE IF EXISTS `pengumuman`;
+DROP TABLE IF EXISTS `dokumen_skripsi`;
+DROP TABLE IF EXISTS `jadwal_sidang`;
+DROP TABLE IF EXISTS `riwayat_status_revisi`;
+DROP TABLE IF EXISTS `lampiran_draf`;
+DROP TABLE IF EXISTS `log_aktivitas_bimbingan`;
 DROP TABLE IF EXISTS `notifikasi_pengingat`;
 DROP TABLE IF EXISTS `catatan_bimbingan_revisi`;
 DROP TABLE IF EXISTS `progres_skripsi`;
@@ -378,25 +384,94 @@ CREATE TABLE `notifikasi_pengingat` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================================================
--- 14. TABEL CHAT BIMBINGAN (Interaksi langsung Dosen ↔ Mahasiswa)
---     Thread pesan per skripsi & per dosen pembimbing, lengkap dengan status baca
+-- 14-20. TABEL PENDUKUNG (melengkapi menjadi 20 tabel aplikasi)
 -- ============================================================================
-CREATE TABLE `chat_bimbingan` (
+CREATE TABLE `log_aktivitas_bimbingan` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `skripsi_id` BIGINT UNSIGNED NOT NULL,
-  `dosen_id` BIGINT UNSIGNED NOT NULL,
-  `mahasiswa_id` BIGINT UNSIGNED NOT NULL,
-  `pengirim` ENUM('dosen', 'mahasiswa') NOT NULL,
-  `isi_pesan` TEXT NOT NULL,
-  `dibaca_at` DATETIME NULL DEFAULT NULL,
+  `user_id` BIGINT UNSIGNED NOT NULL,
+  `aksi` VARCHAR(100) NOT NULL,
+  `keterangan` TEXT NULL DEFAULT NULL,
+  `created_at` TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  CONSTRAINT `fk_log_skripsi` FOREIGN KEY (`skripsi_id`) REFERENCES `skripsi_bimbingan` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fk_log_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `lampiran_draf` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `progres_id` BIGINT UNSIGNED NOT NULL,
+  `nama_file` VARCHAR(255) NOT NULL,
+  `path` VARCHAR(255) NOT NULL,
+  `ukuran_kb` INT UNSIGNED NULL DEFAULT NULL,
+  `created_at` TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  CONSTRAINT `fk_lampiran_progres` FOREIGN KEY (`progres_id`) REFERENCES `progres_skripsi` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `riwayat_status_revisi` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `revisi_id` BIGINT UNSIGNED NOT NULL,
+  `status_dari` VARCHAR(40) NULL DEFAULT NULL,
+  `status_ke` VARCHAR(40) NOT NULL,
+  `catatan` TEXT NULL DEFAULT NULL,
+  `diubah_oleh` BIGINT UNSIGNED NULL DEFAULT NULL,
+  `created_at` TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  CONSTRAINT `fk_riwayat_revisi` FOREIGN KEY (`revisi_id`) REFERENCES `catatan_bimbingan_revisi` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fk_riwayat_user` FOREIGN KEY (`diubah_oleh`) REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `jadwal_sidang` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `skripsi_id` BIGINT UNSIGNED NOT NULL,
+  `tanggal` DATE NOT NULL,
+  `jam_mulai` TIME NOT NULL,
+  `jam_selesai` TIME NULL DEFAULT NULL,
+  `ruang_atau_tautan` VARCHAR(255) NOT NULL,
+  `status` ENUM('dijadwalkan', 'selesai', 'dibatalkan') NOT NULL DEFAULT 'dijadwalkan',
   `created_at` TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
-  KEY `idx_chat_thread` (`skripsi_id`, `dosen_id`, `created_at`),
-  KEY `idx_chat_belum_dibaca` (`dosen_id`, `mahasiswa_id`, `dibaca_at`),
-  CONSTRAINT `fk_chat_skripsi` FOREIGN KEY (`skripsi_id`) REFERENCES `skripsi_bimbingan` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `fk_chat_dosen` FOREIGN KEY (`dosen_id`) REFERENCES `dosen` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `fk_chat_mahasiswa` FOREIGN KEY (`mahasiswa_id`) REFERENCES `mahasiswa` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+  CONSTRAINT `fk_sidang_skripsi` FOREIGN KEY (`skripsi_id`) REFERENCES `skripsi_bimbingan` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `dokumen_skripsi` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `skripsi_id` BIGINT UNSIGNED NOT NULL,
+  `jenis` ENUM('draf', 'final', 'turnitin', 'sk') NOT NULL,
+  `path` VARCHAR(255) NOT NULL,
+  `versi` INT UNSIGNED NOT NULL DEFAULT 1,
+  `created_at` TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  CONSTRAINT `fk_dokumen_skripsi` FOREIGN KEY (`skripsi_id`) REFERENCES `skripsi_bimbingan` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `pengumuman` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `judul` VARCHAR(200) NOT NULL,
+  `isi` TEXT NOT NULL,
+  `target_role` ENUM('semua', 'mahasiswa', 'dosen', 'koordinator', 'kaprodi', 'admin') NOT NULL DEFAULT 'semua',
+  `penulis_id` BIGINT UNSIGNED NULL DEFAULT NULL,
+  `tanggal` DATE NOT NULL,
+  `created_at` TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  CONSTRAINT `fk_pengumuman_penulis` FOREIGN KEY (`penulis_id`) REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `catatan_perwalian` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `mahasiswa_id` BIGINT UNSIGNED NOT NULL,
+  `dosen_id` BIGINT UNSIGNED NOT NULL,
+  `catatan` TEXT NOT NULL,
+  `tanggal` DATE NOT NULL,
+  `created_at` TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  CONSTRAINT `fk_perwalian_mhs` FOREIGN KEY (`mahasiswa_id`) REFERENCES `mahasiswa` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fk_perwalian_dosen` FOREIGN KEY (`dosen_id`) REFERENCES `dosen` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================================================
@@ -542,6 +617,3 @@ INSERT INTO `catatan_bimbingan_revisi` (`id`, `skripsi_id`, `booking_id`, `progr
 INSERT INTO `notifikasi_pengingat` (`user_id`, `skripsi_id`, `revisi_id`, `jenis_pengingat`, `judul`, `pesan`, `channel`, `status_terkirim`, `scheduled_at`) VALUES
 (5, 1, 1, 'h_min_1_revisi', 'Pengingat H-1 Tenggat Revisi Bab 3', 'Besok adalah batas akhir pengumpulan revisi Bab 3. Segera unggah perbaikan draf Anda.', 'sistem', 'pending', NOW());
 
-INSERT INTO `chat_bimbingan` (`id`, `skripsi_id`, `dosen_id`, `mahasiswa_id`, `pengirim`, `isi_pesan`, `dibaca_at`) VALUES
-(1, 1, 1, 1, 'dosen', 'Halo Nazriel, draf Bab 3 sudah saya baca. Mohon perbaiki diagram alur penelitiannya.', NOW()),
-(2, 1, 1, 1, 'mahasiswa', 'Baik Bu, saya perbaiki diagramnya hari ini juga.', NOW());

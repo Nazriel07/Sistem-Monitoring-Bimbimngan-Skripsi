@@ -17,9 +17,43 @@
         </p>
     </div>
 
-    <a href="{{ $latestProgres?->tautan_google_docs ?: 'https://docs.google.com' }}" target="_blank" class="v-btn v-btn-sage">
-        Buka Google Docs Draf ↗
-    </a>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        @if ($latestProgres?->file_draf_skripsi)
+            <a href="{{ asset('storage/' . $latestProgres->file_draf_skripsi) }}" target="_blank" class="v-btn v-btn-primary">
+                ↓ Unduh Draf Skripsi
+            </a>
+        @endif
+        <a href="{{ $latestProgres?->tautan_google_docs ?: 'https://docs.google.com' }}" target="_blank" class="v-btn v-btn-sage">
+            Buka Google Docs Draf ↗
+        </a>
+    </div>
+</div>
+
+{{-- Draf & laporan progres terakhir dari mahasiswa --}}
+<div class="v-card" style="display:flex;flex-direction:column;gap:10px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+        <h2 class="v-h4">Draf &amp; Laporan Progres Terakhir Mahasiswa</h2>
+        <span class="font-mono" style="font-size:12px;color:var(--v-text-sec);">
+            {{ $latestProgres ? $latestProgres->tanggal_lapor->format('d/m/Y H:i') : 'Belum ada laporan' }}
+        </span>
+    </div>
+    @if ($latestProgres)
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <span class="v-chip v-chip-info">{{ $latestProgres->tahapan_bab }}</span>
+            @if ($latestProgres->file_draf_skripsi)
+                <a href="{{ asset('storage/' . $latestProgres->file_draf_skripsi) }}" target="_blank" class="v-chip v-chip-acc font-mono">↓ File Draf Skripsi</a>
+            @endif
+            @if ($latestProgres->tautan_google_docs)
+                <a href="{{ $latestProgres->tautan_google_docs }}" target="_blank" class="v-chip v-chip-acc">↗ Google Docs</a>
+            @endif
+        </div>
+        <p style="font-size:13px;color:var(--v-text);line-height:1.6;">{{ $latestProgres->aktivitas_terkini }}</p>
+        @if ($latestProgres->catatan_mahasiswa)
+            <p style="font-size:12px;color:var(--v-text-sec);">Catatan mahasiswa: {{ $latestProgres->catatan_mahasiswa }}</p>
+        @endif
+    @else
+        <p style="font-size:13px;color:var(--v-text-sec);">Mahasiswa belum mengirim draf atau laporan progres.</p>
+    @endif
 </div>
 
 <div class="v-split-detail">
@@ -57,6 +91,16 @@
                             @if ($rev->balasan_mahasiswa)
                                 <span style="font-size:12px;color:var(--v-sage);font-weight:500;">Balasan Mahasiswa: "{{ $rev->balasan_mahasiswa }}"</span>
                             @endif
+                        </div>
+                    @endif
+
+                    @if ($rev->status_revisi !== 'disetujui')
+                        <div style="display:flex;justify-content:flex-end;">
+                            <form action="{{ route('dosen.revisi.acc', $rev->id) }}" method="POST"
+                                  onsubmit="return confirm('Tandai revisi ini selesai dan beri tahu mahasiswa?');">
+                                @csrf
+                                <button type="submit" class="v-btn v-btn-sage-outline v-btn-sm">Tandai Revisi Selesai (ACC)</button>
+                            </form>
                         </div>
                     @endif
                 </div>

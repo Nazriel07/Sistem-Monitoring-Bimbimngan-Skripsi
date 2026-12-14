@@ -22,7 +22,6 @@
                 ['label' => 'Pengajuan Judul', 'route' => 'mahasiswa.pengajuan', 'icon' => 'doc'],
                 ['label' => 'Jadwal & Booking', 'route' => 'mahasiswa.jadwal', 'icon' => 'cal'],
                 ['label' => 'Progres & Riwayat', 'route' => 'mahasiswa.progres', 'icon' => 'chart'],
-                ['label' => 'Chat Bimbingan', 'route' => 'mahasiswa.chat', 'icon' => 'chat'],
             ],
         ],
         'dosen' => [
@@ -32,7 +31,6 @@
                 ['label' => 'Dashboard Bimbingan', 'route' => 'dosen.dashboard', 'icon' => 'grid'],
                 ['label' => 'Detail Bimbingan', 'route' => 'dosen.detail', 'icon' => 'doc'],
                 ['label' => 'Atur Jadwal', 'route' => 'dosen.jadwal', 'icon' => 'cal'],
-                ['label' => 'Chat Bimbingan', 'route' => 'dosen.chat', 'icon' => 'chat'],
             ],
         ],
         'koordinator' => [
@@ -113,8 +111,6 @@
                             <svg viewBox="0 0 14 14" fill="currentColor"><path d="M2 0H12C13.1 0 14 0.9 14 2V12C14 13.1 13.1 14 12 14H2C0.9 14 0 13.1 0 12V2C0 0.9 0.9 0 2 0ZM2 4V12H12V4H2Z"/></svg>
                         @elseif ($item['icon'] === 'chart')
                             <svg viewBox="0 0 17 10" fill="currentColor"><path d="M0 10L5 5L9 9L15 2V6H17V0H11V2H13.5L9 7L5 3L0 8V10Z"/></svg>
-                        @elseif ($item['icon'] === 'chat')
-                            <svg viewBox="0 0 16 14" fill="currentColor"><path d="M2 0H14C15.1 0 16 0.9 16 2V9C16 10.1 15.1 11 14 11H6L2 14V11C0.9 11 0 10.1 0 9V2C0 0.9 0.9 0 2 0Z"/></svg>
                         @else
                             <svg viewBox="0 0 14 15" fill="currentColor"><path d="M2 0H10L14 4V14C14 14.55 13.55 15 13 15H2C1.45 15 1 14.55 1 14V1C1 0.45 1.45 0 2 0ZM9 1.5V5H12.5L9 1.5Z"/></svg>
                         @endif

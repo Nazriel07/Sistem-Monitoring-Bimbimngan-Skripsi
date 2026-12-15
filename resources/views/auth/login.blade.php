@@ -14,7 +14,11 @@
 <div class="v-login-page">
     <main class="v-login-main">
         <section class="v-login-info" aria-label="Tentang MOBKRIP">
-            <h1>Satu akun UPI.<br>Untuk semua layanan.</h1>
+            <div class="v-login-card-brand">
+                <img src="{{ asset('assets/icon.png') }}" alt="MOBKRIP" class="v-login-card-logo">
+                <span>MOBKRIP</span>
+            </div>
+            <img src="{{ asset('assets/logo-upi.png') }}" alt="Universitas Pendidikan Indonesia" class="v-login-upi-logo">
             <p>
                 MOBKRIP membantu sivitas akademika dan tenaga kependidikan Universitas Pendidikan Indonesia
                 mengakses layanan monitoring bimbingan skripsi dalam satu akun terintegrasi.
@@ -23,14 +27,9 @@
 
         <form action="{{ route('login.submit') }}" method="POST" class="v-login-card">
         @csrf
-        <div class="v-login-card-brand">
-            <img src="{{ asset('assets/icon.png') }}" alt="MOBKRIP" class="v-login-card-logo">
-            <span>MOBKRIP</span>
-        </div>
-
         <div class="v-card-body" style="display:flex;flex-direction:column;gap:18px;">
             <div>
-                <h1 class="v-h2">Masuk ke Sistem Skripsi</h1>
+                <h1 class="v-h2">Masuk ke MOBKRIP</h1>
                 <p class="v-sub" style="margin-top:6px;">
                     Gunakan NIM (Mahasiswa) atau NIP (Admin/Dosen/Koordinator/Kaprodi) resmi UPI Anda.
                 </p>
@@ -70,9 +69,22 @@
                 → Masuk dengan Akun UPI
             </button>
 
+            <div style="padding:12px 14px;text-align:center;border:1px solid var(--v-border);border-radius:8px;background:var(--v-subtle);">
+                <div style="font-size:12px;color:var(--v-text-sec);line-height:1.5;">
+                    Belum bisa masuk?
+                    <a href="mailto:admin.mobkrip@upi.edu" style="color:var(--v-navy);font-weight:600;text-decoration:none;">Hubungi Admin Staf Prodi</a>
+                </div>
+                <div style="margin-top:6px;font-size:11px;color:var(--v-text-sec);line-height:1.5;">
+                    Jangan bagikan password atau kode verifikasi Anda kepada siapapun.
+                </div>
+            </div>
+
         </div>
         </form>
     </main>
+    <div class="v-login-footer" data-hover-name="Muhamad Nazriel Purkon" tabindex="0" aria-label="© 2026 MOBKRIP. Dibuat oleh Muhamad Nazriel Purkon.">
+        © 2026 MOBKRIP • Monitoring Bimbingan Skripsi — Universitas Pendidikan Indonesia
+    </div>
 </div>
 </body>
 </html>

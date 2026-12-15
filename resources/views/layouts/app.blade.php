@@ -274,6 +274,10 @@
 
             @yield('content')
         </main>
+
+        <footer class="v-app-footer" data-hover-name="Muhamad Nazriel Purkon" tabindex="0" aria-label="© 2026 MOBKRIP. Dibuat oleh Muhamad Nazriel Purkon.">
+            © 2026 MOBKRIP • Monitoring Bimbingan Skripsi — Universitas Pendidikan Indonesia
+        </footer>
     </div>
 </div>
 

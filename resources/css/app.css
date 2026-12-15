@@ -259,6 +259,7 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; colo
 .v-main {
     flex: 1;
     min-width: 0;
+    min-height: 100vh;
     display: flex;
     flex-direction: column;
     margin-left: 260px;
@@ -793,30 +794,48 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; colo
 .v-login-page {
     min-height: 100vh;
     background:
-        linear-gradient(rgba(248, 250, 252, 0.92), rgba(248, 250, 252, 0.92)),
-        url('/assets/bahan.png') center 56% / cover no-repeat;
+        linear-gradient(rgba(15, 23, 42, 0.45), rgba(15, 23, 42, 0.45)),
+        url('/assets/bg_login.jpeg') center 56% / cover no-repeat;
     padding: 40px 32px;
     display: flex;
+    flex-direction: column;
     justify-content: center;
     align-items: center;
+    gap: 18px;
 }
 
 .v-login-main {
     width: 100%;
-    max-width: 1120px;
+    max-width: 980px;
+    min-height: 560px;
     display: grid;
     grid-template-columns: minmax(0, 1fr) 440px;
     align-items: center;
-    gap: 72px;
+    gap: 0;
+    overflow: hidden;
+    border: 1px solid var(--v-border);
+    border-radius: 16px;
+    background: var(--v-surface);
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
 }
 
 .v-login-info {
-    color: var(--v-text);
-    max-width: 560px;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    color: #FFFFFF;
+    padding: 34px 34px 32px;
+    border: 0;
+    border-radius: 0;
+    background: #0F172A;
+    box-shadow: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
 }
 
 .v-login-info h1 {
-    margin: 0 0 18px;
+    margin: auto 0 18px;
     font-family: 'Plus Jakarta Sans', sans-serif;
     font-size: clamp(42px, 5vw, 64px);
     line-height: 1.08;
@@ -824,31 +843,56 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; colo
 }
 
 .v-login-info h1::first-line {
-    color: var(--v-text);
+    color: #FFFFFF;
 }
 
 .v-login-info p {
-    max-width: 520px;
+    max-width: 480px;
     margin: 0;
-    font-size: 17px;
-    line-height: 1.7;
+    font-size: 15px;
+    line-height: 1.65;
+}
+
+.v-login-upi-logo {
+    width: 190px;
+    height: 190px;
+    margin: auto;
+    object-fit: contain;
 }
 
 .v-login-card {
     width: 100%;
-    max-width: 440px;
-    border-radius: 8px;
+    max-width: none;
+    min-height: 560px;
+    border-radius: 0;
     background: var(--v-surface);
-    border: 1px solid var(--v-border);
-    box-shadow: var(--shadow-md);
+    border: 0;
+    box-shadow: none;
     overflow: hidden;
 }
 
+.v-login-card > .v-card-body {
+    height: calc(100% - 16px);
+    padding: 34px;
+}
+
+.v-login-card > .v-card-body > div:first-child .v-h2 {
+    margin: 0;
+    font-size: 28px;
+    line-height: 1.25;
+}
+
+.v-login-card > .v-card-body > div:first-child .v-sub {
+    line-height: 1.55;
+}
+
 .v-login-card-brand {
-    height: 96px;
-    margin: 24px 24px 0;
-    border-radius: 16px 16px 42px 16px;
-    background: var(--v-strip-bg);
+    width: 100%;
+    height: 82px;
+    margin: 0;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 12px;
+    background: #1E293B;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -868,10 +912,11 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; colo
 
 .v-login-footer {
     position: relative;
-    color: var(--v-text-sec);
+    color: #FFFFFF;
     font-size: 12px;
     text-align: center;
     cursor: default;
+    text-shadow: 0 1px 4px rgba(15, 23, 42, 0.8);
 }
 
 .v-login-footer::after {
@@ -893,6 +938,42 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; colo
 
 .v-login-footer:hover::after,
 .v-login-footer:focus-visible::after {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+.v-app-footer {
+    position: relative;
+    width: 100%;
+    margin-top: auto;
+    padding: 18px 32px 20px;
+    border-top: 1px solid var(--v-border);
+    color: var(--v-text-sec);
+    background: var(--v-surface);
+    font-size: 12px;
+    text-align: center;
+    cursor: default;
+}
+
+.v-app-footer::after {
+    content: attr(data-hover-name);
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 8px);
+    transform: translate(-50%, 4px);
+    padding: 7px 12px;
+    border-radius: 6px;
+    background: var(--v-strip-bg);
+    color: var(--v-strip-text);
+    font-size: 12px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.v-app-footer:hover::after,
+.v-app-footer:focus-visible::after {
     opacity: 1;
     transform: translate(-50%, 0);
 }
@@ -998,6 +1079,17 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; colo
 
 
 @media (max-width: 768px) {
+    .v-app-footer {
+        padding: 14px 12px 16px;
+        line-height: 1.45;
+    }
+
+    .v-app-footer::after {
+        white-space: normal;
+        width: max-content;
+        max-width: calc(100vw - 24px);
+    }
+
     .v-login-page {
         padding: 16px;
         align-items: flex-start;
@@ -1006,18 +1098,53 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; colo
 
     .v-login-main {
         grid-template-columns: 1fr;
-        gap: 24px;
+        gap: 0;
+        min-height: 0;
+        overflow: hidden;
+        background: var(--v-surface);
+        border: 1px solid var(--v-border);
+        border-radius: 12px;
+        box-shadow: var(--shadow-md);
     }
 
     .v-login-info {
         max-width: 100%;
         text-align: center;
+        margin: 0 auto;
+        padding: 20px 18px;
+        border-radius: 12px;
+        min-height: 0;
+    }
+
+    .v-login-card {
+        max-width: 440px;
+        min-height: 0;
+        margin: 0 auto;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    .v-login-card > .v-card-body {
+        height: auto;
+        padding: 24px 20px;
+    }
+
+    .v-login-card-brand {
+        height: 72px;
+        margin: 0 0 20px;
+    }
+
+    .v-login-upi-logo {
+        width: 140px;
+        height: 140px;
+        margin: 18px auto;
     }
 
     .v-login-info h1 {
         font-size: clamp(32px, 10vw, 44px);
         letter-spacing: -1px;
-        margin-bottom: 10px;
+        margin: 20px 0 10px;
     }
 
     .v-login-info p {

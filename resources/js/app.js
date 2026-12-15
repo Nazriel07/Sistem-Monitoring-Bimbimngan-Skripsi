@@ -1,6 +1,6 @@
 import './bootstrap';
 
-// Theme Persistence (Light Verdana default, toggleable to Dark Navy)
+
 function applyTheme(theme) {
     document.documentElement.setAttribute('data-theme', theme);
     localStorage.setItem('mokrib_verdana_theme', theme);
@@ -33,7 +33,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Mobile & Tablet Drawer Sidebar
+    
     const sidebar = document.getElementById('verdanaSidebar');
     const backdrop = document.getElementById('sidebarBackdrop');
     const openMenuBtn = document.getElementById('mobileMenuBtn');
@@ -53,7 +53,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (e.key === 'Escape') setSidebarOpen(false);
     });
 
-    // Notification Dropdown
+    
     const bellBtn = document.getElementById('notifBellBtn');
     const bellMenu = document.getElementById('notifDropdown');
     if (bellBtn && bellMenu) {
@@ -64,7 +64,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.addEventListener('click', () => bellMenu.classList.remove('open'));
     }
 
-    // Password Toggle
+    
     document.querySelectorAll('[data-toggle-password]').forEach((btn) => {
         btn.addEventListener('click', () => {
             const target = document.getElementById(btn.getAttribute('data-toggle-password'));
@@ -75,7 +75,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Verdana 18x18 Checkboxes
+    
     document.querySelectorAll('[data-checkbox-toggle]').forEach((chip) => {
         chip.addEventListener('click', () => {
             chip.classList.toggle('active');
@@ -93,7 +93,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Booking: Select Dosen & Session Time
+    
     document.querySelectorAll('[data-select-booking-dosen]').forEach((btn) => {
         btn.addEventListener('click', () => {
             const dosenIdInput = document.getElementById('bookingDosenId');
@@ -115,7 +115,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Free-form Editable Bidang Keahlian (Edit Profil Dosen)
+    
     const expInput = document.getElementById('expertiseInput');
     const expAddBtn = document.getElementById('addExpertiseBtn');
     const expList = document.getElementById('expertiseTagList');
@@ -196,7 +196,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Toast Helper
+    
     window.showSimbiraToast = (message) => {
         const toast = document.getElementById('mokribToast');
         if (!toast) return;
@@ -208,7 +208,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 3200);
     };
 
-    // Mahasiswa Stage Filter Chips
+    
     document.querySelectorAll('[data-stage-filter]').forEach((btn) => {
         btn.addEventListener('click', () => {
             document.querySelectorAll('[data-stage-filter]').forEach((b) => b.classList.remove('active'));
@@ -221,7 +221,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Dosen Status Filter Chips
+    
     document.querySelectorAll('[data-status-filter]').forEach((btn) => {
         btn.addEventListener('click', () => {
             document.querySelectorAll('[data-status-filter]').forEach((b) => b.classList.remove('active'));
@@ -234,7 +234,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Kaprodi Angkatan Filter
+    
     let activeAngkatan = 'all';
 
     function applyKaprodiFilters() {
@@ -255,7 +255,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
 
-    // Admin DB Form Mode Switcher + Edit / Delete Wiring
+    
     const adminForm = document.getElementById('adminDbUserForm');
     const adminMethod = document.getElementById('adminFormMethod');
     const adminCancelBtn = document.getElementById('adminCancelEditBtn');

@@ -51,9 +51,7 @@ class User extends Authenticatable
         return $this->hasMany(NotifikasiPengingat::class, 'user_id');
     }
 
-    /**
-     * Normalize database role into UI portal key.
-     */
+    
     public function portalRole(): string
     {
         if ($this->role === 'koordinator_skripsi') {

@@ -12,7 +12,7 @@
     <span class="v-chip v-chip-info font-mono" style="font-size:12px;">{{ $queue->count() }} ANTREAN PENGAJUAN JUDUL</span>
 </div>
 
-{{-- Widget Proporsi Kuota Bimbingan per Tahun --}}
+
 <div class="v-card" style="padding:20px 24px;display:flex;flex-direction:column;gap:14px;">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
         <h2 class="v-h4">Proporsi Kuota Bimbingan per Tahun</h2>
@@ -51,7 +51,7 @@
     </div>
 </div>
 
-{{-- Tabel Antrean Pengajuan Judul --}}
+
 <div class="v-table-card">
     <div class="v-table-wrap">
         <table class="v-table">

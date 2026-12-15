@@ -17,10 +17,10 @@ class ProfileController extends Controller
 {
     public function edit(Request $request)
     {
-        /** @var User $user */
+        
         $user = Auth::user()->load(['dosen.keahlian', 'mahasiswa.dosenWali.user']);
 
-        // Admin dapat melihat/mengedit profil user tertentu via ?user_id=
+        
         if ($user->role === 'admin' && $request->filled('user_id')) {
             $target = User::with(['dosen.keahlian', 'mahasiswa.dosenWali.user'])->find($request->integer('user_id'));
             if ($target) {
@@ -52,7 +52,7 @@ class ProfileController extends Controller
 
     public function update(Request $request): RedirectResponse
     {
-        /** @var User $authUser */
+        
         $authUser = Auth::user();
         $targetId = ($authUser->role === 'admin' && $request->filled('target_user_id'))
             ? $request->integer('target_user_id')

@@ -72,7 +72,7 @@
         </div>
     </form>
 
-    {{-- Riwayat Laporan Progres yang sudah dikirim ke dosen --}}
+    
     <div class="v-table-card">
         <div style="background:var(--v-subtle);border-bottom:1px solid var(--v-border);padding:14px 20px;">
             <h2 class="v-h4">Riwayat Laporan Progres Terkirim</h2>
@@ -172,7 +172,7 @@
         </div>
     </div>
 
-    {{-- Baca Catatan & Balas Komentar Dosen (Flowchart g10b) --}}
+    
     @if ($latestRevisi)
         <form action="{{ route('mahasiswa.revisi.reply', $latestRevisi->id) }}" method="POST" class="v-card" style="display:flex;flex-direction:column;gap:14px;">
             @csrf

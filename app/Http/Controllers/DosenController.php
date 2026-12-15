@@ -174,7 +174,7 @@ class DosenController extends Controller
             'pasif' => $rows->where('statusKey', 'pasif')->count(),
         ];
 
-        // Timeline alur bimbingan: Draf masuk → Revisi → Dibalas → ACC
+        
         $timeline = $skripsiList->map(function (SkripsiBimbingan $s) {
             $draf = $s->progres->first();
             $revisiList = $s->catatanRevisi;
@@ -191,7 +191,7 @@ class DosenController extends Controller
 
             $current = collect($steps)->search(fn ($step) => ! $step['done']);
             if ($current === false) {
-                $current = count($steps); // semua selesai
+                $current = count($steps); 
             }
 
             return (object) [

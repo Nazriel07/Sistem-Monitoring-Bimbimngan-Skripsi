@@ -10,10 +10,7 @@ use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
-/**
- * Data dummy: 20 dosen (termasuk 1 kaprodi), 1 koordinator, 39 mahasiswa.
- * Aman diulang: akun dengan NIP/NIM yang sama dilewati.
- */
+
 class DummyBesarSeeder extends Seeder
 {
     private array $bidangList = [
@@ -82,7 +79,7 @@ class DummyBesarSeeder extends Seeder
         $waliIds = [];
 
         DB::transaction(function () use (&$waliIds) {
-            // 20 dosen: yang ke-20 = kaprodi
+            
             for ($i = 0; $i < 20; $i++) {
                 $nip = sprintf('1999%014d', $i + 1);
                 if (User::where('nomor_induk', $nip)->exists()) {
@@ -142,7 +139,7 @@ class DummyBesarSeeder extends Seeder
                 }
             }
 
-            // Koordinator (biar alur ACC jalan)
+            
             $nipKoor = '199900000000000090';
             if (!User::where('nomor_induk', $nipKoor)->exists()) {
                 User::create([
@@ -156,7 +153,7 @@ class DummyBesarSeeder extends Seeder
                 ]);
             }
 
-            // 40 mahasiswa
+            
             foreach ($this->namaMahasiswa as $i => $nama) {
                 $nim = sprintf('40%05d', $i + 1);
                 if (User::where('nomor_induk', $nim)->exists()) {

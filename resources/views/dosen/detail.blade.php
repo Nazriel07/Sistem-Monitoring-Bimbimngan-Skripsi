@@ -4,7 +4,7 @@
 @section('breadcrumb', 'Dosen Pembimbing  /  Detail Bimbingan: ' . $skripsi->mahasiswa->nama_mahasiswa . ' (' . $skripsi->mahasiswa->nim . ')')
 
 @section('content')
-{{-- Header Profil Mahasiswa + Google Docs --}}
+
 <div class="v-card" style="padding:18px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
     <div style="flex:1;min-width:260px;">
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
@@ -29,7 +29,7 @@
     </div>
 </div>
 
-{{-- Draf & laporan progres terakhir dari mahasiswa --}}
+
 <div class="v-card" style="display:flex;flex-direction:column;gap:10px;">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
         <h2 class="v-h4">Draf &amp; Laporan Progres Terakhir Mahasiswa</h2>
@@ -57,7 +57,7 @@
 </div>
 
 <div class="v-split-detail">
-    {{-- Kolom Kiri: Riwayat Lengkap Catatan Revisi (Bab 1 – Terbaru) --}}
+    
     <div class="v-card-stripped">
         <div style="background:var(--v-subtle);border-bottom:1px solid var(--v-border);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;">
             <h2 class="v-h4">Riwayat Lengkap Catatan Revisi (Bab 1 – Terbaru)</h2>
@@ -110,7 +110,7 @@
         </div>
     </div>
 
-    {{-- Kolom Kanan: Input Revisi Baru + Atur Jadwal Rutin --}}
+    
     <div style="display:flex;flex-direction:column;gap:16px;">
         <form action="{{ route('dosen.revisi.store', ['nim' => $skripsi->mahasiswa->nim]) }}" method="POST" enctype="multipart/form-data" class="v-card-stripped">
             @csrf

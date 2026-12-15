@@ -21,10 +21,7 @@ use App\Models\SkripsiBimbingan;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
-/**
- * Demo alur bimbingan memakai akun yang sudah dibuat DummyBesarSeeder.
- * Aman diulang: data dengan kunci yang sama dilewati / diperbarui.
- */
+
 class DemoInteraksiSeeder extends Seeder
 {
     public function run(): void

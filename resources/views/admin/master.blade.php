@@ -50,7 +50,7 @@
 </div>
 @endif
 
-{{-- Form Input / Edit Data Dosen & Mahasiswa (DB POST / PUT) --}}
+
 <form id="adminDbUserForm"
       action="{{ route('admin.master.store') }}"
       enctype="multipart/form-data"
@@ -147,7 +147,7 @@
             </div>
         </div>
 
-        {{-- Field Khusus Dosen / Kaprodi --}}
+        
         <div id="adminDosenFields" class="v-grid-2" style="gap:16px;{{ $activeMasterView === 'mahasiswa' || $activeMasterView === 'koordinator' ? 'display:none;' : '' }}">
             <div class="v-field">
                 <label class="v-label" for="newExpertise">Bidang Keahlian (Ketik bebas, pisahkan koma)</label>
@@ -160,7 +160,7 @@
             </div>
         </div>
 
-        {{-- Field Khusus Mahasiswa --}}
+        
         <div id="adminMhsFields" class="v-grid-2" style="gap:16px;{{ $activeMasterView === 'mahasiswa' ? '' : 'display:none;' }}">
             <div class="v-field">
                 <label class="v-label" for="newAngkatan">Angkatan</label>
@@ -198,7 +198,7 @@
     </div>
 </form>
 
-{{-- Filter Master Data --}}
+
 @if (!$activeMasterView)
     <div class="v-filter-row">
         <button type="button" class="v-filter-chip active" data-master-filter="all">Semua ({{ $users->count() }})</button>
@@ -208,7 +208,7 @@
     </div>
 @endif
 
-{{-- Tabel Data Master Pengguna (Real DB Edit & Delete) --}}
+
 <div class="v-table-card">
     <div class="v-table-wrap">
         <table class="v-table">

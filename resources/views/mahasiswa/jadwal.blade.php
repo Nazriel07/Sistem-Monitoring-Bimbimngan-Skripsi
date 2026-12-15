@@ -19,7 +19,7 @@
     </div>
 @else
     <div class="v-split-right-modal">
-        {{-- Kolom Kiri: Jadwal Rutin P1 & P2 + Riwayat Booking --}}
+        
         <div style="display:flex;flex-direction:column;gap:20px;">
             @foreach ([['label' => 'PEMBIMBING 1 • UTAMA', 'dosen' => $skripsiAktif->pembimbing1, 'bg' => 'var(--v-strip-bg)'], ['label' => 'PEMBIMBING 2 • PENDAMPING', 'dosen' => $skripsiAktif->pembimbing2, 'bg' => 'var(--v-sage)']] as $slot)
                 @if ($slot['dosen'])
@@ -98,7 +98,7 @@
             @endif
         </div>
 
-        {{-- Kolom Kanan: Modal Form Booking Bimbingan (Real POST DB) --}}
+        
         @php
             $defaultDosen = $skripsiAktif->pembimbing1 ?? $skripsiAktif->pembimbing2;
             $defaultJadwal = $defaultDosen?->jadwalKetersediaan->first();

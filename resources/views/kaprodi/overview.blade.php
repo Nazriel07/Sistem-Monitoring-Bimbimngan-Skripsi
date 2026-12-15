@@ -22,7 +22,7 @@
 
 </div>
 
-{{-- 4 KPI Cards (padding: 24px, Plus Jakarta Sans 32px Bold) --}}
+
 <div class="v-grid-4">
     <div class="v-card" style="display:flex;flex-direction:column;gap:8px;">
         <div style="font-size:12px;font-weight:600;letter-spacing:0.5px;color:var(--v-text-sec);">TOTAL MAHASISWA SKRIPSI</div>
@@ -49,7 +49,7 @@
     </div>
 </div>
 
-{{-- Tabel Rekap Progres (Read-Only) --}}
+
 <div class="v-table-card">
     <div class="v-table-wrap">
         <table class="v-table">

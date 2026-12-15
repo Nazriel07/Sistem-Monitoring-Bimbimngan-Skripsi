@@ -12,7 +12,7 @@
     <span class="v-chip v-chip-neutral font-mono" style="font-size:12px;">TOTAL BIMBINGAN: {{ $counts['all'] }} MHS</span>
 </div>
 
-{{-- Banner Notifikasi Pengingat dari DB Views --}}
+
 <div class="v-grid-2" style="gap:16px;">
     <div class="v-alert v-alert-warn">
         <div>
@@ -48,7 +48,7 @@
     </div>
 </div>
 
-{{-- Timeline Alur Bimbingan --}}
+
 <div class="v-card" style="display:flex;flex-direction:column;gap:6px;">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
         <div>
@@ -79,7 +79,7 @@
     @endforelse
 </div>
 
-{{-- Filter Chips --}}
+
 <div class="v-filter-row">
     <button type="button" class="v-filter-chip active" data-status-filter="all">SEMUA ({{ $counts['all'] }})</button>
     <button type="button" class="v-filter-chip" data-status-filter="aktif">AKTIF ({{ $counts['aktif'] }})</button>
@@ -87,7 +87,7 @@
     <button type="button" class="v-filter-chip" data-status-filter="pasif">PASIF &gt;1 BULAN ({{ $counts['pasif'] }})</button>
 </div>
 
-{{-- Tabel Mahasiswa Bimbingan --}}
+
 <div class="v-table-card">
     <div class="v-table-wrap">
         <table class="v-table">

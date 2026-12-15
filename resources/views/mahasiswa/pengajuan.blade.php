@@ -4,7 +4,7 @@
 @section('breadcrumb', 'Mahasiswa  /  Pengajuan Judul & Pembimbing')
 
 @section('content')
-{{-- Card 1: State Sudah ACC --}}
+
 @if ($skripsiAktif)
     <div class="v-card-stripped">
         <div class="v-card-strip">
@@ -73,7 +73,7 @@
     </div>
 @endif
 
-{{-- Card 2: Form Pengajuan Judul --}}
+
 <form action="{{ route('mahasiswa.pengajuan.store') }}" method="POST" enctype="multipart/form-data" class="v-card" style="display:flex;flex-direction:column;gap:18px;">
     @csrf
     <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">

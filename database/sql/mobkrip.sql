@@ -1,12 +1,12 @@
--- ============================================================================
--- BASIS DATA: Sistem Informasi Monitoring Bimbingan Skripsi (MOBKRIP)
--- Disusun berdasarkan:
---   1. Dokumen Analisis Kebutuhan & Transkrip Wawancara
---      (Sistem Monitoring Bimbingan Skripsi - Ruang Lingkup Terpisah dari Validasi Ahli)
---   2. Proposal Tugas Besar Pemrograman Internet (2510755 - Muhamad Nazriel Purkon)
--- Target DBMS : MySQL 8.0+ / MariaDB 10.4+ (Laragon / phpMyAdmin)
--- Charset     : utf8mb4_unicode_ci
--- ============================================================================
+
+
+
+
+
+
+
+
+
 
 CREATE DATABASE IF NOT EXISTS `mobkrip`
   CHARACTER SET utf8mb4
@@ -16,9 +16,9 @@ USE `mobkrip`;
 
 SET FOREIGN_KEY_CHECKS = 0;
 
--- ----------------------------------------------------------------------------
--- Hapus view & tabel jika sudah ada (untuk re-import bersih)
--- ----------------------------------------------------------------------------
+
+
+
 DROP VIEW IF EXISTS `v_pengingat_tenggat_revisi`;
 DROP VIEW IF EXISTS `v_beban_bimbingan_dosen`;
 DROP VIEW IF EXISTS `v_monitoring_ketidakaktifan`;
@@ -46,12 +46,12 @@ DROP TABLE IF EXISTS `users`;
 
 SET FOREIGN_KEY_CHECKS = 1;
 
--- ============================================================================
--- 1. TABEL USERS (Autentikasi Terintegrasi NIP / NIM & Hak Akses)
---    - Login menggunakan NIP (Admin/TU, Koordinator Skripsi, Dosen) atau NIM (Mahasiswa)
---    - Tanpa fitur pendaftaran mandiri; data awal diinput Admin/TU
---    - Mendukung fitur Edit Profile (email, no_whatsapp, foto_profil)
--- ============================================================================
+
+
+
+
+
+
 CREATE TABLE `users` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `nomor_induk` VARCHAR(30) NOT NULL COMMENT 'NIP untuk dosen/staf atau NIM untuk mahasiswa',
@@ -71,10 +71,10 @@ CREATE TABLE `users` (
   KEY `idx_users_role` (`role`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ============================================================================
--- 2. TABEL BIDANG KEAHLIAN (Master Data Topik / Keahlian Dosen)
---    Contoh: Game, Sistem Informasi, Multimedia Pembelajaran, Data Mining, dll.
--- ============================================================================
+
+
+
+
 CREATE TABLE `bidang_keahlian` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `nama_keahlian` VARCHAR(100) NOT NULL,
@@ -85,10 +85,10 @@ CREATE TABLE `bidang_keahlian` (
   UNIQUE KEY `uk_bidang_keahlian_nama` (`nama_keahlian`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ============================================================================
--- 3. TABEL DOSEN (Data Master Dosen + Jabatan Akademik/Struktural)
---    Mencakup peran Dosen Pembimbing, Dosen Wali (PA), dan Kaprodi
--- ============================================================================
+
+
+
+
 CREATE TABLE `dosen` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `user_id` BIGINT UNSIGNED NOT NULL,
@@ -107,10 +107,10 @@ CREATE TABLE `dosen` (
   CONSTRAINT `fk_dosen_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ============================================================================
--- 4. TABEL DOSEN_KEAHLIAN (Relasi Many-to-Many Dosen & Bidang Keahlian)
---    Dosen dapat memperbarui bidang keahlian pada fitur Edit Profile
--- ============================================================================
+
+
+
+
 CREATE TABLE `dosen_keahlian` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `dosen_id` BIGINT UNSIGNED NOT NULL,
@@ -122,11 +122,11 @@ CREATE TABLE `dosen_keahlian` (
   CONSTRAINT `fk_dk_keahlian` FOREIGN KEY (`bidang_keahlian_id`) REFERENCES `bidang_keahlian` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ============================================================================
--- 5. TABEL BEBAN BIMBINGAN TAHUNAN
---    Memantau proporsi beban bimbingan per tahun agar merata dengan
---    memperhitungkan kuota baru + sisa mahasiswa angkatan lama yang belum lulus
--- ============================================================================
+
+
+
+
+
 CREATE TABLE `beban_bimbingan_tahunan` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `dosen_id` BIGINT UNSIGNED NOT NULL,
@@ -141,9 +141,9 @@ CREATE TABLE `beban_bimbingan_tahunan` (
   CONSTRAINT `fk_beban_dosen` FOREIGN KEY (`dosen_id`) REFERENCES `dosen` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ============================================================================
--- 6. TABEL MAHASISWA (Data Master Mahasiswa & Dosen Wali / PA)
--- ============================================================================
+
+
+
 CREATE TABLE `mahasiswa` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `user_id` BIGINT UNSIGNED NOT NULL,
@@ -172,11 +172,11 @@ CREATE TABLE `mahasiswa` (
   CONSTRAINT `fk_mahasiswa_dosen_wali` FOREIGN KEY (`dosen_wali_id`) REFERENCES `dosen` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ============================================================================
--- 7. TABEL PENGAJUAN JUDUL (Halaman 1 Mahasiswa: Pengajuan Judul & Preferensi)
---    Mahasiswa mengajukan judul, topik/keahlian, preferensi pembimbing, dan
---    opsional surat rekomendasi penelitian dosen. Diverifikasi Koordinator Skripsi.
--- ============================================================================
+
+
+
+
+
 CREATE TABLE `pengajuan_judul` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `mahasiswa_id` BIGINT UNSIGNED NOT NULL,
@@ -203,11 +203,11 @@ CREATE TABLE `pengajuan_judul` (
   CONSTRAINT `fk_pj_verifikator` FOREIGN KEY (`diverifikasi_oleh`) REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ============================================================================
--- 8. TABEL SKRIPSI_BIMBINGAN (Penetapan Resmi Dosen Pembimbing & Surat SK)
---    Dibuat setelah pengajuan judul disetujui Koordinator Skripsi.
---    Menampilkan langsung nama Pembimbing 1 & 2 beserta Nomor & File Surat SK.
--- ============================================================================
+
+
+
+
+
 CREATE TABLE `skripsi_bimbingan` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `mahasiswa_id` BIGINT UNSIGNED NOT NULL,
@@ -239,11 +239,11 @@ CREATE TABLE `skripsi_bimbingan` (
   CONSTRAINT `fk_skripsi_penetap` FOREIGN KEY (`ditetapkan_oleh`) REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ============================================================================
--- 9. TABEL JADWAL KETERSEDIAAN DOSEN
---    Dosen menetapkan hari ketersediaan bimbingan (misal: setiap hari Sabtu),
---    jam mulai-selesai, kuota pertemuan, dan lokasi/tautan
--- ============================================================================
+
+
+
+
+
 CREATE TABLE `jadwal_ketersediaan_dosen` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `dosen_id` BIGINT UNSIGNED NOT NULL,
@@ -262,10 +262,10 @@ CREATE TABLE `jadwal_ketersediaan_dosen` (
   CONSTRAINT `fk_jadwal_dosen` FOREIGN KEY (`dosen_id`) REFERENCES `dosen` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ============================================================================
--- 10. TABEL BOOKING BIMBINGAN (Halaman 2 Mahasiswa: Jadwal & Booking)
---     Mahasiswa memilih jadwal dosen yang tersedia untuk sesi pertemuan
--- ============================================================================
+
+
+
+
 CREATE TABLE `booking_bimbingan` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `skripsi_id` BIGINT UNSIGNED NOT NULL,
@@ -290,11 +290,11 @@ CREATE TABLE `booking_bimbingan` (
   CONSTRAINT `fk_booking_jadwal` FOREIGN KEY (`jadwal_id`) REFERENCES `jadwal_ketersediaan_dosen` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ============================================================================
--- 11. TABEL PROGRES SKRIPSI (Halaman 3 Mahasiswa: Unggah Draf & Log Aktivitas)
---     Disarankan tautan Google Docs agar dosen bisa komentar langsung,
---     didukung unggah file draf, log aktivitas terkini (mis. penelitian sekolah)
--- ============================================================================
+
+
+
+
+
 CREATE TABLE `progres_skripsi` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `skripsi_id` BIGINT UNSIGNED NOT NULL,
@@ -316,11 +316,11 @@ CREATE TABLE `progres_skripsi` (
   CONSTRAINT `fk_progres_booking` FOREIGN KEY (`booking_id`) REFERENCES `booking_bimbingan` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ============================================================================
--- 12. TABEL CATATAN BIMBINGAN & REVISI (Riwayat Resmi & Tenggat Revisi)
---     Menyimpan catatan revisi dosen, file koreksi, dan tenggat revisi
---     sebagai dasar pengiriman pengingat otomatis H-1 dan Hari H
--- ============================================================================
+
+
+
+
+
 CREATE TABLE `catatan_bimbingan_revisi` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `skripsi_id` BIGINT UNSIGNED NOT NULL,
@@ -345,11 +345,11 @@ CREATE TABLE `catatan_bimbingan_revisi` (
   CONSTRAINT `fk_revisi_dosen` FOREIGN KEY (`dosen_id`) REFERENCES `dosen` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ============================================================================
--- 13. TABEL NOTIFIKASI & PENGINGAT
---     Mencakup pengingat H-1 revisi, Hari H revisi, jadwal bimbingan,
---     serta peringatan mahasiswa pasif > 1 bulan
--- ============================================================================
+
+
+
+
+
 CREATE TABLE `notifikasi_pengingat` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `user_id` BIGINT UNSIGNED NOT NULL COMMENT 'Penerima notifikasi (mahasiswa atau dosen)',
@@ -383,9 +383,9 @@ CREATE TABLE `notifikasi_pengingat` (
   CONSTRAINT `fk_notif_booking` FOREIGN KEY (`booking_id`) REFERENCES `booking_bimbingan` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ============================================================================
--- 14-20. TABEL PENDUKUNG (melengkapi menjadi 20 tabel aplikasi)
--- ============================================================================
+
+
+
 CREATE TABLE `log_aktivitas_bimbingan` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `skripsi_id` BIGINT UNSIGNED NOT NULL,
@@ -474,11 +474,11 @@ CREATE TABLE `catatan_perwalian` (
   CONSTRAINT `fk_perwalian_dosen` FOREIGN KEY (`dosen_id`) REFERENCES `dosen` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ============================================================================
--- VIEWS UNTUK DASHBOARD MONITORING & PENGINGAT OTOMATIS
--- ============================================================================
 
--- View 1: Dashboard Monitoring Ketidakaktifan Mahasiswa (> 30 hari tanpa kabar/progres)
+
+
+
+
 CREATE OR REPLACE VIEW `v_monitoring_ketidakaktifan` AS
 SELECT
   m.id AS mahasiswa_id,
@@ -515,7 +515,7 @@ GROUP BY
   d1.id, d1.nama_dosen, d2.id, d2.nama_dosen, dw.id, dw.nama_dosen,
   m.last_activity_at, sb.created_at;
 
--- View 2: Proporsi Beban Bimbingan Dosen per Tahun (untuk Koordinator Skripsi)
+
 CREATE OR REPLACE VIEW `v_beban_bimbingan_dosen` AS
 SELECT
   d.id AS dosen_id,
@@ -531,7 +531,7 @@ LEFT JOIN skripsi_bimbingan sb ON sb.pembimbing_1_id = d.id OR sb.pembimbing_2_i
 LEFT JOIN mahasiswa m ON m.id = sb.mahasiswa_id
 GROUP BY d.id, d.nip, d.nama_dosen, d.kuota_bimbingan_default;
 
--- View 3: Daftar Revisi Mendekati Tenggat (H-1 dan Hari H) untuk Notifikasi Otomatis
+
 CREATE OR REPLACE VIEW `v_pengingat_tenggat_revisi` AS
 SELECT
   c.id AS revisi_id,
@@ -561,10 +561,10 @@ JOIN dosen d ON d.id = c.dosen_id
 WHERE c.status_revisi = 'belum_selesai'
   AND c.tenggat_revisi IS NOT NULL;
 
--- ============================================================================
--- DATA CONTOH (SEEDER AWAL UNTUK PENGUJIAN)
--- Password default contoh: '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi' ("password")
--- ============================================================================
+
+
+
+
 
 INSERT INTO `users` (`id`, `nomor_induk`, `nama_lengkap`, `email`, `no_whatsapp`, `password`, `role`) VALUES
 (1, '198001012005011001', 'Staf TU Prodi', 'admin.prodi@upi.edu', '081200000001', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'admin'),

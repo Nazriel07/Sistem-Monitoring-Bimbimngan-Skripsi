@@ -1,6 +1,6 @@
 @extends('layouts.app', ['role' => 'admin'])
 
-@section('title', '10 - Admin (Staf Prodi): Kelola Data Master, Dosen & Mahasiswa — MOBKRIP')
+@section('title', 'Admin (Staf Prodi): Kelola Data Master, Dosen & Mahasiswa — MOBKRIP')
 @section('breadcrumb', 'Admin (Staf Prodi) / Kelola Data Master')
 
 @section('content')

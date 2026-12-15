@@ -1,6 +1,6 @@
 @extends('layouts.app', ['role' => $role])
 
-@section('title', '02 - Edit Profil & Bidang Keahlian — MOBKRIP')
+@section('title', 'Edit Profil & Bidang Keahlian — MOBKRIP')
 @section('breadcrumb', 'Akun & Preferensi  /  Edit Profil & Bidang Keahlian')
 
 @section('content')

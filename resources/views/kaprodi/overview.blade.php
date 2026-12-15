@@ -1,6 +1,6 @@
 @extends('layouts.app', ['role' => 'kaprodi'])
 
-@section('title', '09 - Kaprodi & Dosen Wali: Overview Angkatan — MOBKRIP')
+@section('title', 'Kaprodi & Dosen Wali: Overview Angkatan — MOBKRIP')
 @section('breadcrumb', 'Kaprodi & Dosen Wali  /  Overview Angkatan (Read-Only)')
 
 @section('content')

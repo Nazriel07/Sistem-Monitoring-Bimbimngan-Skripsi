@@ -1,6 +1,6 @@
 @extends('layouts.app', ['role' => 'mahasiswa'])
 
-@section('title', '05 - Mahasiswa: Progres Bimbingan & Riwayat — MOBKRIP')
+@section('title', 'Mahasiswa: Progres Bimbingan & Riwayat — MOBKRIP')
 @section('breadcrumb', 'Mahasiswa  /  Progres Bimbingan & Riwayat')
 
 @section('content')

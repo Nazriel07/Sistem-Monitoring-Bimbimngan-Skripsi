@@ -1,6 +1,6 @@
 @extends('layouts.app', ['role' => 'dosen'])
 
-@section('title', '06 - Dosen: Dashboard Monitoring Bimbingan — MOBKRIP')
+@section('title', 'Dosen: Dashboard Monitoring Bimbingan — MOBKRIP')
 @section('breadcrumb', 'Dosen Pembimbing  /  Dashboard Monitoring Bimbingan')
 
 @section('content')
@@ -9,7 +9,7 @@
         <h1 class="v-h2">Dashboard Monitoring Bimbingan</h1>
         <p class="v-sub" style="margin-top:4px;">Pantau progres bab seluruh mahasiswa bimbingan, pengingat tenggat revisi, dan status keaktifan.</p>
     </div>
-    <span class="v-chip v-chip-neutral font-mono" style="font-size:12px;">TOTAL BIMBINGAN: {{ $counts['all'] }} MHS</span>
+    
 </div>
 
 
@@ -55,7 +55,6 @@
             <h2 class="v-h4">Alur Bimbingan Terkini</h2>
             <p class="v-sub" style="font-size:12px;margin-top:2px;">Draf masuk → Revisi dosen → Dibalas mahasiswa → ACC.</p>
         </div>
-        <span class="v-chip v-chip-neutral">MONITORING REAL-TIME DARI DATABASE</span>
     </div>
 
     @forelse ($timeline as $t)

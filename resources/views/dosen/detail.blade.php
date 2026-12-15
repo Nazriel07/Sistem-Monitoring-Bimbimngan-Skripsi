@@ -1,6 +1,6 @@
 @extends('layouts.app', ['role' => 'dosen'])
 
-@section('title', '07 - Dosen: Detail Mahasiswa & Atur Jadwal — MOBKRIP')
+@section('title', 'Dosen: Detail Mahasiswa & Atur Jadwal — MOBKRIP')
 @section('breadcrumb', 'Dosen Pembimbing  /  Detail Bimbingan: ' . $skripsi->mahasiswa->nama_mahasiswa . ' (' . $skripsi->mahasiswa->nim . ')')
 
 @section('content')

@@ -12,24 +12,20 @@
 </head>
 <body>
 <div class="v-login-page">
-    <header class="v-login-topbar">
-        <div style="display:flex;align-items:center;gap:12px;min-width:0;">
-            <img src="{{ asset('assets/icon.png') }}" alt="MOBKRIP" class="v-logo-mark">
-            <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-                <span style="font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;font-weight:700;color:var(--v-text);white-space:nowrap;">MOBKRIP</span>
-                <span class="v-login-brand-sub" style="font-size:14px;color:var(--v-text-sec);white-space:nowrap;">• Monitoring Bimbingan Skripsi</span>
-            </div>
-        </div>
+    <main class="v-login-main">
+        <section class="v-login-info" aria-label="Tentang MOBKRIP">
+            <h1>Satu akun UPI.<br>Untuk semua layanan.</h1>
+            <p>
+                MOBKRIP membantu sivitas akademika dan tenaga kependidikan Universitas Pendidikan Indonesia
+                mengakses layanan monitoring bimbingan skripsi dalam satu akun terintegrasi.
+            </p>
+        </section>
 
-        <button type="button" class="v-theme-btn" data-toggle-theme>
-            <span data-theme-label aria-label="Tema terang">☀</span>
-        </button>
-    </header>
-
-    <form action="{{ route('login.submit') }}" method="POST" class="v-login-card">
+        <form action="{{ route('login.submit') }}" method="POST" class="v-login-card">
         @csrf
-        <div class="v-card-strip">
-            <span>AUTENTIKASI SSO AKADEMIK UPI</span>
+        <div class="v-login-card-brand">
+            <img src="{{ asset('assets/icon.png') }}" alt="MOBKRIP" class="v-login-card-logo">
+            <span>MOBKRIP</span>
         </div>
 
         <div class="v-card-body" style="display:flex;flex-direction:column;gap:18px;">
@@ -74,27 +70,9 @@
                 → Masuk dengan Akun UPI
             </button>
 
-            <div class="v-subbox" style="text-align:center;font-size:12px;color:var(--v-text-sec);line-height:1.5;">
-                Akun dosen &amp; mahasiswa dikelola oleh <strong>Admin (Staf Prodi)</strong> (tanpa pendaftaran mandiri).
-            </div>
-
-            <div>
-                <div style="font-size:11px;font-weight:600;letter-spacing:0.5px;color:var(--v-text-sec);margin-bottom:8px;text-align:center;">MASUK CEPAT AKUN DATABASE</div>
-                <div class="v-grid-2" style="gap:8px;">
-                    <a href="{{ route('login.demo', ['portal' => 'admin']) }}" class="v-btn v-btn-ghost v-btn-sm">Portal Admin</a>
-                    <a href="{{ route('login.demo', ['portal' => 'mahasiswa']) }}" class="v-btn v-btn-ghost v-btn-sm">Portal Mahasiswa</a>
-                    <a href="{{ route('login.demo', ['portal' => 'dosen']) }}" class="v-btn v-btn-ghost v-btn-sm">Portal Dosen</a>
-                    <a href="{{ route('login.demo', ['portal' => 'koordinator']) }}" class="v-btn v-btn-ghost v-btn-sm">Portal Koordinator</a>
-                </div>
-                <a href="{{ route('login.demo', ['portal' => 'kaprodi']) }}" class="v-btn v-btn-ghost v-btn-sm" style="width:100%;margin-top:8px;">Portal Kaprodi &amp; Wali</a>
-            </div>
         </div>
-    </form>
-
-    <div class="v-login-footer" data-hover-name="Muhamad Nazriel Purkon" tabindex="0" aria-label="© 2026 MOBKRIP. Dibuat oleh Muhamad Nazriel Purkon.">
-        © 2026 MOBKRIP • Monitoring Bimbingan Skripsi — Universitas Pendidikan Indonesia
-    </div>
-
+        </form>
+    </main>
 </div>
 </body>
 </html>
